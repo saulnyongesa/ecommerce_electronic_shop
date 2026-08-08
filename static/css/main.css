@@ -19,3 +19,8 @@
     background-color: var(--bs-secondary-bg);
     border-radius: 0.5rem;
 }
+
+.dashboard-sidebar {
+    width: 240px;
+    min-width: 240px;
+}

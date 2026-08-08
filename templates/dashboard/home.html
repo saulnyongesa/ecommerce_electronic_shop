@@ -1,0 +1,34 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Overview{% endblock %}
+
+{% block dashboard_content %}
+<h2 class="h4 mb-4">Overview</h2>
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="card-subtitle text-muted mb-2">Company Name</h6>
+                <p class="card-text fw-semibold mb-0">{{ site_settings.company_name }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="card-subtitle text-muted mb-2">Theme</h6>
+                <p class="card-text fw-semibold mb-0">{{ site_settings.get_theme_display }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="card-subtitle text-muted mb-2">Logo</h6>
+                <p class="card-text fw-semibold mb-0">{% if site_settings.logo %}Uploaded{% else %}Not set{% endif %}</p>
+            </div>
+        </div>
+    </div>
+</div>
+<p class="text-muted small mt-4">Product catalog, orders, and customer management sections will appear here as those features are built.</p>
+{% endblock %}
