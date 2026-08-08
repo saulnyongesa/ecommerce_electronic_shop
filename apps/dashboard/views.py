@@ -10,6 +10,7 @@ from django.views import View
 
 from apps.core.models import SiteSettings
 from apps.dashboard.forms import FirstSuperuserForm, SiteSettingsForm
+from apps.orders.emails import send_order_status_update_email
 from apps.orders.models import ORDER_STATUS_CHOICES, Order
 from apps.products.models import Category, Product
 
@@ -94,6 +95,7 @@ class OrderDetailView(View):
         if status in valid_statuses:
             order.status = status
             order.save()
+            send_order_status_update_email(order)
             messages.success(request, f'Order {order.order_number} status updated to {order.get_status_display()}.')
         else:
             messages.error(request, 'Invalid status.')

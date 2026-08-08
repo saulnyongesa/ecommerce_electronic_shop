@@ -21,7 +21,10 @@
                         {% for error in form.non_field_errors %}<div class="text-danger small mb-2">{{ error }}</div>{% endfor %}
                         <button type="submit" class="btn btn-primary w-100">Log In</button>
                     </form>
-                    <p class="text-center small text-muted mt-3 mb-0">
+                    <p class="text-center small mt-3 mb-1">
+                        <a href="{% url 'accounts:password_reset' %}">Forgot your password?</a>
+                    </p>
+                    <p class="text-center small text-muted mb-0">
                         New here? <a href="{% url 'accounts:register' %}">Create an account</a>
                     </p>
                 </div>

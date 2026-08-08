@@ -1,0 +1,20 @@
+Hi {{ order.customer_name }},
+
+Thanks for your order! Here's a summary:
+
+Order Number: {{ order.order_number }}
+{% for item in order.items.all %}
+{{ item.product_name }} x {{ item.quantity }} - ${{ item.line_total }}
+{% endfor %}
+Subtotal: ${{ order.subtotal }}
+Delivery Fee: ${{ order.delivery_fee }}
+Total: ${{ order.total }}
+
+Shipping Address:
+{{ order.shipping_address }}
+
+{% if order.tracking_number %}Tracking Number: {{ order.tracking_number }} ({{ order.delivery_provider }})
+{% endif %}
+You can track your order anytime at the link below using your order number and email.
+
+Thanks for shopping with {{ site_settings.company_name }}!

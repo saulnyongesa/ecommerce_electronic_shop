@@ -1,0 +1,11 @@
+Hi {{ order.customer_name }},
+
+Your order {{ order.order_number }} has been cancelled as requested.
+
+Order Total: ${{ order.total }}
+Transaction Fee: ${{ order.transaction_fee }}
+Refund Amount: ${{ order.refund_amount }}
+
+Your refund will be processed shortly.
+
+Thanks for shopping with {{ site_settings.company_name }}!

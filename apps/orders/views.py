@@ -6,6 +6,7 @@ from django.utils import timezone
 
 from apps.orders.cart import get_or_create_cart
 from apps.orders.delivery import get_delivery_provider
+from apps.orders.emails import send_order_cancellation_email, send_order_confirmation_email
 from apps.orders.forms import CheckoutForm, OrderTrackingForm
 from apps.orders.models import CANCELLATION_FEE_PERCENT, DELIVERY_FEE, CartItem, Order, OrderItem
 from apps.products.models import Product
@@ -75,6 +76,7 @@ def checkout(request):
             order.save()
 
             cart.items.all().delete()
+            send_order_confirmation_email(order)
 
             return redirect('orders:order_confirmation', order_number=order.order_number)
     else:
@@ -125,6 +127,7 @@ def order_cancel(request, order_number):
             order.status = 'cancelled'
             order.cancelled_at = timezone.now()
             order.save()
+            send_order_cancellation_email(order)
             messages.success(request, f'Order cancelled. Refund of {order.refund_amount} will be processed.')
 
     return redirect('orders:order_confirmation', order_number=order.order_number)

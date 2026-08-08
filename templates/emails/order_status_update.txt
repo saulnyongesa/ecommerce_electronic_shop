@@ -1,0 +1,7 @@
+Hi {{ order.customer_name }},
+
+Your order {{ order.order_number }} status has been updated to: {{ order.get_status_display }}.
+
+{% if order.tracking_number %}Tracking Number: {{ order.tracking_number }} ({{ order.delivery_provider }})
+{% endif %}
+Thanks for shopping with {{ site_settings.company_name }}!
