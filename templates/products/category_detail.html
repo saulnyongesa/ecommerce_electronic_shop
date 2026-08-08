@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ category.name }}{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <h1 class="h4 mb-4">{{ category.name }}</h1>
+    <div class="row g-4">
+        {% for product in products %}
+        <div class="col-6 col-md-3">
+            <a href="{% url 'products:product_detail' product.slug %}" class="card product-card text-decoration-none h-100">
+                <div class="card-body text-center">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid mb-3" style="max-height:96px;">
+                    {% else %}
+                        <div class="product-thumb mb-3"></div>
+                    {% endif %}
+                    <p class="card-text fw-semibold mb-1">{{ product.name }}</p>
+                    <p class="text-primary fw-bold">${{ product.price }}</p>
+                </div>
+            </a>
+        </div>
+        {% empty %}
+        <p class="text-muted text-center">No products in this category yet.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

@@ -16,13 +16,15 @@
     <div class="row g-4">
         {% for category in categories %}
         <div class="col-6 col-md-3">
-            <a href="#" class="card category-tile text-decoration-none text-center h-100">
+            <a href="{% url 'products:category_detail' category.slug %}" class="card category-tile text-decoration-none text-center h-100">
                 <div class="card-body">
-                    <i class="bi {{ category.icon }} fs-1 text-primary"></i>
+                    <i class="bi {{ category.icon|default:'bi-box' }} fs-1 text-primary"></i>
                     <p class="card-text mt-2 mb-0 fw-semibold">{{ category.name }}</p>
                 </div>
             </a>
         </div>
+        {% empty %}
+        <p class="text-muted text-center">No categories yet.</p>
         {% endfor %}
     </div>
 </section>
@@ -55,14 +57,20 @@
     <div class="row g-4">
         {% for product in featured_products %}
         <div class="col-6 col-md-3">
-            <div class="card product-card h-100">
+            <a href="{% url 'products:product_detail' product.slug %}" class="card product-card text-decoration-none h-100">
                 <div class="card-body text-center">
-                    <div class="product-thumb mb-3"></div>
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid mb-3" style="max-height:96px;">
+                    {% else %}
+                        <div class="product-thumb mb-3"></div>
+                    {% endif %}
                     <p class="card-text fw-semibold mb-1">{{ product.name }}</p>
                     <p class="text-primary fw-bold">${{ product.price }}</p>
                 </div>
-            </div>
+            </a>
         </div>
+        {% empty %}
+        <p class="text-muted text-center">No featured products yet.</p>
         {% endfor %}
     </div>
 </section>
