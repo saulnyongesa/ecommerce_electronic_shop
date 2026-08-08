@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}Electronic Shop — Phones, Computers & Spare Parts{% endblock %}
+
+{% block content %}
+<section class="hero text-white text-center d-flex align-items-center">
+    <div class="container">
+        <h1 class="display-4 fw-bold">Everything Electronic, One Store</h1>
+        <p class="lead">Genuine phones, computers, and spare parts — delivered fast, backed by warranty.</p>
+        <a href="#featured" class="btn btn-primary btn-lg mt-3">Shop Now</a>
+    </div>
+</section>
+
+<section class="container py-5">
+    <h2 class="h4 mb-4 text-center">Shop by Category</h2>
+    <div class="row g-4">
+        {% for category in categories %}
+        <div class="col-6 col-md-3">
+            <a href="#" class="card category-tile text-decoration-none text-center h-100">
+                <div class="card-body">
+                    <i class="bi {{ category.icon }} fs-1 text-primary"></i>
+                    <p class="card-text mt-2 mb-0 fw-semibold">{{ category.name }}</p>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="bg-body-secondary py-5">
+    <div class="container">
+        <div class="row g-4 text-center">
+            <div class="col-md-3">
+                <i class="bi bi-shield-check fs-2 text-primary"></i>
+                <p class="fw-semibold mb-0 mt-2">Secure Payments</p>
+            </div>
+            <div class="col-md-3">
+                <i class="bi bi-truck fs-2 text-primary"></i>
+                <p class="fw-semibold mb-0 mt-2">Fast Delivery</p>
+            </div>
+            <div class="col-md-3">
+                <i class="bi bi-award fs-2 text-primary"></i>
+                <p class="fw-semibold mb-0 mt-2">Genuine Warranty</p>
+            </div>
+            <div class="col-md-3">
+                <i class="bi bi-headset fs-2 text-primary"></i>
+                <p class="fw-semibold mb-0 mt-2">24/7 Support</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container py-5" id="featured">
+    <h2 class="h4 mb-4 text-center">Featured Products</h2>
+    <div class="row g-4">
+        {% for product in featured_products %}
+        <div class="col-6 col-md-3">
+            <div class="card product-card h-100">
+                <div class="card-body text-center">
+                    <div class="product-thumb mb-3"></div>
+                    <p class="card-text fw-semibold mb-1">{{ product.name }}</p>
+                    <p class="text-primary fw-bold">${{ product.price }}</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

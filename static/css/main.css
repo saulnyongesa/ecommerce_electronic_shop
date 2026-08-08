@@ -1,1 +1,21 @@
 /* Electronic Shop styles */
+
+.hero {
+    min-height: 60vh;
+    background: linear-gradient(135deg, #0d1b2a 0%, #1b263b 60%, #415a77 100%);
+}
+
+.category-tile {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.category-tile:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+}
+
+.product-thumb {
+    height: 96px;
+    background-color: var(--bs-secondary-bg);
+    border-radius: 0.5rem;
+}
