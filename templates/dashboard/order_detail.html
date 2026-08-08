@@ -1,0 +1,65 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Order {{ order.order_number }}{% endblock %}
+{% block dashboard_title %}Order {{ order.order_number }}{% endblock %}
+
+{% block dashboard_content %}
+<div class="row g-4">
+    <div class="col-md-8">
+        <div class="dashboard-stat-card p-4 mb-4">
+            <h2 class="h6 mb-3">Items</h2>
+            <table class="table">
+                <thead><tr><th>Item</th><th>Unit Price</th><th>Qty</th><th class="text-end">Line Total</th></tr></thead>
+                <tbody>
+                    {% for item in order.items.all %}
+                    <tr>
+                        <td>{{ item.product_name }}</td>
+                        <td>${{ item.unit_price }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td class="text-end">${{ item.line_total }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr><td colspan="3" class="text-end">Subtotal</td><td class="text-end">${{ order.subtotal }}</td></tr>
+                    <tr><td colspan="3" class="text-end">Delivery</td><td class="text-end">${{ order.delivery_fee }}</td></tr>
+                    <tr class="fw-bold"><td colspan="3" class="text-end">Total</td><td class="text-end price">${{ order.total }}</td></tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <div class="dashboard-stat-card p-4">
+            <h2 class="h6 mb-3">Customer</h2>
+            <p class="mb-0">{{ order.customer_name }}<br>
+            {{ order.customer_phone }}<br>
+            {{ order.customer_email }}<br>
+            {{ order.shipping_address }}</p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="dashboard-stat-card p-4">
+            <h2 class="h6 mb-3">Status</h2>
+            <form method="post">
+                {% csrf_token %}
+                <select name="status" class="form-select mb-3">
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if order.status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary w-100" title="Update the order's status" data-bs-toggle="tooltip">
+                    Update Status
+                </button>
+            </form>
+            <hr>
+            <p class="small text-muted mb-1">Delivery Provider: {{ order.delivery_provider|default:'—' }}</p>
+            <p class="small text-muted mb-0">Tracking: {{ order.tracking_number|default:'—' }}</p>
+            {% if order.status == 'cancelled' %}
+            <hr>
+            <p class="small text-danger mb-1">Transaction Fee: ${{ order.transaction_fee }}</p>
+            <p class="small text-danger mb-0">Refund Amount: ${{ order.refund_amount }}</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

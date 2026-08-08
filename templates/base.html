@@ -20,6 +20,7 @@
                 <span>{{ site_settings.email|default:'info@example.com' }}</span>
             </div>
             <div class="d-flex gap-3">
+                <a href="{% url 'orders:order_tracking' %}">Track Order</a>
                 <a href="{% url 'dashboard:home' %}">Sell on {{ site_settings.company_name|default:'Electronic Shop' }}</a>
                 <a href="#">Help</a>
             </div>
@@ -48,9 +49,9 @@
                 <a href="{% url 'dashboard:login' %}" class="navbar-icon-link text-center small" title="Account" data-bs-toggle="tooltip">
                     <i class="bi bi-person fs-5 d-block"></i>Account
                 </a>
-                <a href="#" class="navbar-icon-link text-center small" title="Cart" data-bs-toggle="tooltip">
+                <a href="{% url 'orders:cart_detail' %}" class="navbar-icon-link text-center small" title="Cart" data-bs-toggle="tooltip">
                     <i class="bi bi-cart3 fs-5 d-block"></i>Cart
-                    <span class="navbar-icon-badge badge rounded-pill text-bg-danger">0</span>
+                    <span class="navbar-icon-badge badge rounded-pill text-bg-danger">{{ cart_item_count }}</span>
                 </a>
                 <button class="navbar-toggler border-0 d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>

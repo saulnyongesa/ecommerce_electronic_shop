@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Order {{ order.order_number }}{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-4">
+                        <div>
+                            <h2 class="h4 mb-1">Order {{ order.order_number }}</h2>
+                            <p class="text-muted small mb-0">Placed {{ order.created_at|date:'M d, Y H:i' }}</p>
+                        </div>
+                        <span class="badge text-bg-{% if order.status == 'cancelled' or order.status == 'refunded' %}danger{% elif order.status == 'delivered' %}success{% else %}primary{% endif %} fs-6">
+                            {{ order.get_status_display }}
+                        </span>
+                    </div>
+
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6">
+                            <h6 class="text-muted small text-uppercase">Ship To</h6>
+                            <p class="mb-0">{{ order.customer_name }}<br>
+                            {{ order.customer_phone }}<br>
+                            {{ order.customer_email }}<br>
+                            {{ order.shipping_address }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted small text-uppercase">Delivery</h6>
+                            <p class="mb-0">Provider: {{ order.delivery_provider|default:'Not yet assigned' }}<br>
+                            Tracking: {{ order.tracking_number|default:'Not yet assigned' }}</p>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive mb-4">
+                        <table class="table">
+                            <thead>
+                                <tr><th>Item</th><th>Unit Price</th><th>Qty</th><th class="text-end">Line Total</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for item in order.items.all %}
+                                <tr>
+                                    <td>{{ item.product_name }}</td>
+                                    <td>${{ item.unit_price }}</td>
+                                    <td>{{ item.quantity }}</td>
+                                    <td class="text-end">${{ item.line_total }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr><td colspan="3" class="text-end">Subtotal</td><td class="text-end">${{ order.subtotal }}</td></tr>
+                                <tr><td colspan="3" class="text-end">Delivery Fee</td><td class="text-end">${{ order.delivery_fee }}</td></tr>
+                                <tr class="fw-bold"><td colspan="3" class="text-end">Total</td><td class="text-end price">${{ order.total }}</td></tr>
+                                {% if order.status == 'cancelled' %}
+                                <tr class="text-danger"><td colspan="3" class="text-end">Transaction Fee</td><td class="text-end">-${{ order.transaction_fee }}</td></tr>
+                                <tr class="fw-bold text-danger"><td colspan="3" class="text-end">Refund Amount</td><td class="text-end">${{ order.refund_amount }}</td></tr>
+                                {% endif %}
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <div class="d-flex gap-2 no-print">
+                        <button type="button" class="btn btn-outline-secondary" onclick="window.print()">
+                            <i class="bi bi-printer me-1"></i>Print Receipt
+                        </button>
+                        {% if order.is_cancellable %}
+                        <form method="post" action="{% url 'orders:order_cancel' order.order_number %}" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="email" value="{{ order.customer_email }}">
+                            <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Cancel this order? A {{ order.total }} order will incur a 5% transaction fee on refund.');">
+                                Cancel Order
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

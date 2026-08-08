@@ -1,14 +1,16 @@
+from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import login
 from django.contrib.auth.models import User
 from django.contrib.auth.views import LoginView, LogoutView
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils.decorators import method_decorator
 from django.views import View
 
 from apps.core.models import SiteSettings
 from apps.dashboard.forms import FirstSuperuserForm, SiteSettingsForm
+from apps.orders.models import ORDER_STATUS_CHOICES, Order
 from apps.products.models import Category, Product
 
 
@@ -49,6 +51,7 @@ class DashboardHomeView(View):
             'site_settings': SiteSettings.load(),
             'product_count': Product.objects.count(),
             'category_count': Category.objects.count(),
+            'order_count': Order.objects.count(),
         })
 
 
@@ -65,3 +68,33 @@ class BrandingEditView(View):
             form.save()
             return render(request, 'dashboard/_form_success.html')
         return render(request, 'dashboard/branding_form.html', {'form': form})
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class OrderListView(View):
+    def get(self, request):
+        return render(request, 'dashboard/order_list.html', {
+            'orders': Order.objects.all(),
+        })
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class OrderDetailView(View):
+    def get(self, request, pk):
+        order = get_object_or_404(Order, pk=pk)
+        return render(request, 'dashboard/order_detail.html', {
+            'order': order,
+            'status_choices': ORDER_STATUS_CHOICES,
+        })
+
+    def post(self, request, pk):
+        order = get_object_or_404(Order, pk=pk)
+        status = request.POST.get('status')
+        valid_statuses = {choice for choice, _ in ORDER_STATUS_CHOICES}
+        if status in valid_statuses:
+            order.status = status
+            order.save()
+            messages.success(request, f'Order {order.order_number} status updated to {order.get_status_display()}.')
+        else:
+            messages.error(request, 'Invalid status.')
+        return redirect('dashboard:order_detail', pk=order.pk)

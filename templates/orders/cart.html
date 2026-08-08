@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Your Cart{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <div class="section-header">
+        <h2>Your Cart</h2>
+    </div>
+
+    {% if cart.items.all %}
+    <div class="table-responsive">
+        <table class="table align-middle bg-white">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Line Total</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in cart.items.all %}
+                <tr>
+                    <td>
+                        <a href="{% url 'products:product_detail' item.product.slug %}" class="text-decoration-none text-body">
+                            {{ item.product.name }}
+                        </a>
+                    </td>
+                    <td>${{ item.product.price }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td class="price">${{ item.line_total }}</td>
+                    <td>
+                        <form method="post" action="{% url 'orders:remove_from_cart' item.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove item" data-bs-toggle="tooltip">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="d-flex justify-content-end">
+        <div class="text-end">
+            <p class="fs-5 mb-3">Subtotal: <span class="price fw-bold">${{ cart.total }}</span></p>
+            <a href="{% url 'orders:checkout' %}" class="btn btn-primary btn-lg">Proceed to Checkout</a>
+        </div>
+    </div>
+    {% else %}
+    <p class="text-muted text-center">Your cart is empty. <a href="{% url 'products:category_list' %}">Start shopping</a>.</p>
+    {% endif %}
+</section>
+{% endblock %}

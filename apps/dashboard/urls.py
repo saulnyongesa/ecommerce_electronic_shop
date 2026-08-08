@@ -10,4 +10,6 @@ urlpatterns = [
     path('logout/', views.DashboardLogoutView.as_view(), name='logout'),
     path('', views.DashboardHomeView.as_view(), name='home'),
     path('branding/', views.BrandingEditView.as_view(), name='branding'),
+    path('orders/', views.OrderListView.as_view(), name='order_list'),
+    path('orders/<uuid:pk>/', views.OrderDetailView.as_view(), name='order_detail'),
 ]

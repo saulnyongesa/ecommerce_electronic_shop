@@ -1,8 +1,11 @@
+from decimal import Decimal
+
 import pytest
 from django.contrib.auth.models import User
 from django.urls import reverse
 
 from apps.core.models import SiteSettings
+from apps.orders.models import Order
 
 
 @pytest.fixture
@@ -79,3 +82,38 @@ def test_branding_form_post_updates_settings(staff_client):
     assert settings_obj.company_name == 'Updated Shop Name'
     assert settings_obj.theme == 'dark'
     assert b'postMessage' in response.content
+
+
+@pytest.fixture
+def order(db):
+    return Order.objects.create(
+        customer_name='Jane Doe', customer_email='jane@example.com', customer_phone='1',
+        shipping_address='addr', subtotal=Decimal('10.00'), delivery_fee=Decimal('5.00'),
+        total=Decimal('15.00'),
+    )
+
+
+def test_order_list_requires_staff(client, order):
+    response = client.get(reverse('dashboard:order_list'))
+    assert response.status_code == 302
+
+
+def test_order_list_shows_orders(staff_client, order):
+    response = staff_client.get(reverse('dashboard:order_list'))
+    assert response.status_code == 200
+    assert order.order_number.encode() in response.content
+
+
+def test_order_detail_shows_order(staff_client, order):
+    response = staff_client.get(reverse('dashboard:order_detail', args=[order.pk]))
+    assert response.status_code == 200
+    assert order.customer_name.encode() in response.content
+
+
+def test_order_detail_updates_status(staff_client, order):
+    response = staff_client.post(reverse('dashboard:order_detail', args=[order.pk]), {
+        'status': 'processing',
+    })
+    assert response.status_code == 302
+    order.refresh_from_db()
+    assert order.status == 'processing'

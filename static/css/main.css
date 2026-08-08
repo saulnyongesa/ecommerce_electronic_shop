@@ -277,3 +277,9 @@ body {
     justify-content: center;
     font-size: 1.25rem;
 }
+
+@media print {
+    .topbar, .main-navbar, .category-strip, .value-props, .site-footer, .no-print {
+        display: none !important;
+    }
+}

@@ -22,11 +22,19 @@
             {% else %}
                 <span class="badge text-bg-secondary mb-3">Out of Stock</span>
             {% endif %}
-            <div>
-                <button type="button" class="btn btn-primary btn-lg" disabled title="Cart coming soon" data-bs-toggle="tooltip">
+            {% if product.stock_quantity > 0 %}
+            <form method="post" action="{% url 'orders:add_to_cart' product.pk %}" class="d-flex align-items-center gap-2">
+                {% csrf_token %}
+                <input type="number" name="quantity" value="1" min="1" max="{{ product.stock_quantity }}" class="form-control" style="width:90px;">
+                <button type="submit" class="btn btn-primary btn-lg">
                     <i class="bi bi-cart-plus me-1"></i>Add to Cart
                 </button>
-            </div>
+            </form>
+            {% else %}
+            <button type="button" class="btn btn-primary btn-lg" disabled>
+                <i class="bi bi-cart-plus me-1"></i>Add to Cart
+            </button>
+            {% endif %}
         </div>
     </div>
 </section>
