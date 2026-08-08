@@ -6,7 +6,7 @@ from django.urls import reverse, reverse_lazy
 from django.utils.decorators import method_decorator
 from django.views import View
 
-from apps.accounts.forms import ProfileForm, RegistrationForm
+from apps.accounts.forms import ProfileForm, RegistrationForm, StyledAuthenticationForm
 from apps.accounts.models import Profile
 from apps.orders.cart import merge_session_cart_into_user_cart
 from apps.orders.models import Order
@@ -31,6 +31,7 @@ class RegisterView(View):
 class AccountLoginView(LoginView):
     template_name = 'accounts/login.html'
     redirect_authenticated_user = True
+    authentication_form = StyledAuthenticationForm
 
     def form_valid(self, form):
         pre_login_session_key = self.request.session.session_key

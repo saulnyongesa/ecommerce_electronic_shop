@@ -7,3 +7,4 @@ whitenoise>=6.6,<7.0
 django-cloudinary-storage>=0.3,<0.4
 cloudinary>=1.40,<2.0
 gunicorn>=22.0,<23.0
+django-ckeditor-5>=0.2,<0.3

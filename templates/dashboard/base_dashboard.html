@@ -23,9 +23,13 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#" data-modal-url="{% url 'dashboard:branding' %}"
-                       title="Edit company name, bio, contact details, logo, and theme" data-bs-toggle="tooltip">
-                        <i class="bi bi-palette me-2"></i>Branding
+                    <a class="nav-link{% if request.resolver_match.url_name == 'product_list' or request.resolver_match.url_name == 'product_create' or request.resolver_match.url_name == 'product_edit' %} active{% endif %}" href="{% url 'dashboard:product_list' %}">
+                        <i class="bi bi-box-seam me-2"></i>Products
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link{% if request.resolver_match.url_name == 'category_list' or request.resolver_match.url_name == 'category_create' or request.resolver_match.url_name == 'category_edit' %} active{% endif %}" href="{% url 'dashboard:category_list' %}">
+                        <i class="bi bi-grid me-2"></i>Categories
                     </a>
                 </li>
                 <li class="nav-item">
@@ -33,11 +37,15 @@
                         <i class="bi bi-receipt me-2"></i>Orders
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link{% if request.resolver_match.url_name == 'settings' %} active{% endif %}" href="{% url 'dashboard:settings' %}">
+                        <i class="bi bi-gear me-2"></i>Settings
+                    </a>
+                </li>
             </ul>
             <hr class="border-secondary-subtle my-4">
             <p class="text-white-50 small text-uppercase mb-2">Coming soon</p>
             <ul class="nav flex-column gap-1">
-                <li class="nav-item"><span class="nav-link disabled"><i class="bi bi-box-seam me-2"></i>Products</span></li>
                 <li class="nav-item"><span class="nav-link disabled"><i class="bi bi-people me-2"></i>Customers</span></li>
             </ul>
         </nav>

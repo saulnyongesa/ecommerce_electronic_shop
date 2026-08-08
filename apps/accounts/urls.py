@@ -2,6 +2,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import path, reverse_lazy
 
 from apps.accounts import views
+from apps.accounts.forms import StyledPasswordResetForm, StyledSetPasswordForm
 
 app_name = 'accounts'
 
@@ -17,6 +18,7 @@ urlpatterns = [
             email_template_name='accounts/password_reset_email.txt',
             subject_template_name='accounts/password_reset_subject.txt',
             success_url=reverse_lazy('accounts:password_reset_done'),
+            form_class=StyledPasswordResetForm,
         ),
         name='password_reset',
     ),
@@ -30,6 +32,7 @@ urlpatterns = [
         auth_views.PasswordResetConfirmView.as_view(
             template_name='accounts/password_reset_confirm.html',
             success_url=reverse_lazy('accounts:password_reset_complete'),
+            form_class=StyledSetPasswordForm,
         ),
         name='password_reset_confirm',
     ),

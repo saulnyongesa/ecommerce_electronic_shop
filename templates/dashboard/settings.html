@@ -1,0 +1,33 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Settings{% endblock %}
+{% block dashboard_title %}Settings{% endblock %}
+
+{% block dashboard_content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="dashboard-stat-card p-4">
+            <h2 class="h6 mb-3">Branding &amp; Contact</h2>
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="mb-3">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                    {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary" title="Save all settings" data-bs-toggle="tooltip">
+                    Save Settings
+                </button>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="dashboard-stat-card p-3">
+            <p class="text-muted small mb-2">More settings sections (delivery provider, payment, notifications) will appear here as those features are built.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

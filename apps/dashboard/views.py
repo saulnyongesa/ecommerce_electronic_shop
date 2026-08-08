@@ -8,8 +8,9 @@ from django.urls import reverse, reverse_lazy
 from django.utils.decorators import method_decorator
 from django.views import View
 
+from apps.accounts.forms import StyledAuthenticationForm
 from apps.core.models import SiteSettings
-from apps.dashboard.forms import FirstSuperuserForm, SiteSettingsForm
+from apps.dashboard.forms import CategoryForm, FirstSuperuserForm, ProductForm, SiteSettingsForm
 from apps.orders.emails import send_order_status_update_email
 from apps.orders.models import ORDER_STATUS_CHOICES, Order
 from apps.products.models import Category, Product
@@ -36,6 +37,7 @@ class SetupSuperuserView(View):
 class DashboardLoginView(LoginView):
     template_name = 'dashboard/login.html'
     redirect_authenticated_user = True
+    authentication_form = StyledAuthenticationForm
 
     def get_success_url(self):
         return reverse('dashboard:home')
@@ -72,6 +74,22 @@ class BrandingEditView(View):
 
 
 @method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class SettingsView(View):
+    def get(self, request):
+        form = SiteSettingsForm(instance=SiteSettings.load())
+        return render(request, 'dashboard/settings.html', {'form': form})
+
+    def post(self, request):
+        instance = SiteSettings.load()
+        form = SiteSettingsForm(request.POST, request.FILES, instance=instance)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Settings saved.')
+            return redirect('dashboard:settings')
+        return render(request, 'dashboard/settings.html', {'form': form})
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
 class OrderListView(View):
     def get(self, request):
         return render(request, 'dashboard/order_list.html', {
@@ -100,3 +118,107 @@ class OrderDetailView(View):
         else:
             messages.error(request, 'Invalid status.')
         return redirect('dashboard:order_detail', pk=order.pk)
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class CategoryListView(View):
+    def get(self, request):
+        return render(request, 'dashboard/category_list.html', {
+            'categories': Category.objects.all(),
+        })
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class CategoryCreateView(View):
+    def get(self, request):
+        return render(request, 'dashboard/category_form.html', {'form': CategoryForm(), 'is_edit': False})
+
+    def post(self, request):
+        form = CategoryForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Category created.')
+            return redirect('dashboard:category_list')
+        return render(request, 'dashboard/category_form.html', {'form': form, 'is_edit': False})
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class CategoryEditView(View):
+    def get(self, request, pk):
+        category = get_object_or_404(Category, pk=pk)
+        return render(request, 'dashboard/category_form.html', {
+            'form': CategoryForm(instance=category), 'is_edit': True, 'category': category,
+        })
+
+    def post(self, request, pk):
+        category = get_object_or_404(Category, pk=pk)
+        form = CategoryForm(request.POST, instance=category)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Category updated.')
+            return redirect('dashboard:category_list')
+        return render(request, 'dashboard/category_form.html', {
+            'form': form, 'is_edit': True, 'category': category,
+        })
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class CategoryDeleteView(View):
+    def post(self, request, pk):
+        category = get_object_or_404(Category, pk=pk)
+        name = category.name
+        category.delete()
+        messages.success(request, f'Category "{name}" deleted.')
+        return redirect('dashboard:category_list')
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class ProductListView(View):
+    def get(self, request):
+        return render(request, 'dashboard/product_list.html', {
+            'products': Product.objects.select_related('category').all(),
+        })
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class ProductCreateView(View):
+    def get(self, request):
+        return render(request, 'dashboard/product_form.html', {'form': ProductForm(), 'is_edit': False})
+
+    def post(self, request):
+        form = ProductForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Product created.')
+            return redirect('dashboard:product_list')
+        return render(request, 'dashboard/product_form.html', {'form': form, 'is_edit': False})
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class ProductEditView(View):
+    def get(self, request, pk):
+        product = get_object_or_404(Product, pk=pk)
+        return render(request, 'dashboard/product_form.html', {
+            'form': ProductForm(instance=product), 'is_edit': True, 'product': product,
+        })
+
+    def post(self, request, pk):
+        product = get_object_or_404(Product, pk=pk)
+        form = ProductForm(request.POST, request.FILES, instance=product)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Product updated.')
+            return redirect('dashboard:product_list')
+        return render(request, 'dashboard/product_form.html', {
+            'form': form, 'is_edit': True, 'product': product,
+        })
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class ProductDeleteView(View):
+    def post(self, request, pk):
+        product = get_object_or_404(Product, pk=pk)
+        name = product.name
+        product.delete()
+        messages.success(request, f'Product "{name}" deleted.')
+        return redirect('dashboard:product_list')

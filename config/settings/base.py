@@ -17,6 +17,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
+    'django_ckeditor_5',
     'apps.core',
     'apps.accounts',
     'apps.products',
@@ -85,6 +86,18 @@ X_FRAME_OPTIONS = 'SAMEORIGIN'
 LOGIN_URL = 'dashboard:login'
 
 DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='noreply@example.com')
+
+CKEDITOR_5_CONFIGS = {
+    'default': {
+        'toolbar': [
+            'bold', 'italic', 'underline', '|',
+            'bulletedList', 'numberedList', '|',
+            'link', '|',
+            'undo', 'redo', '|',
+            'removeFormat', 'sourceEditing',
+        ],
+    },
+}
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [

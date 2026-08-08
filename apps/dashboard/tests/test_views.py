@@ -84,6 +84,36 @@ def test_branding_form_post_updates_settings(staff_client):
     assert b'postMessage' in response.content
 
 
+@pytest.mark.django_db
+def test_settings_page_requires_staff(client):
+    response = client.get(reverse('dashboard:settings'))
+    assert response.status_code == 302
+
+
+def test_settings_page_get_shows_current_values(staff_client):
+    SiteSettings.load()
+    response = staff_client.get(reverse('dashboard:settings'))
+    assert response.status_code == 200
+    assert b'Electronic Shop' in response.content
+
+
+def test_settings_page_post_updates_and_redirects(staff_client):
+    response = staff_client.post(reverse('dashboard:settings'), {
+        'company_name': 'Settings Page Shop',
+        'bio': 'New bio',
+        'tel': '+123456789',
+        'whatsapp': '+123456789',
+        'email': 'shop@example.com',
+        'address': '123 Main St',
+        'theme': 'blue',
+    })
+    assert response.status_code == 302
+    assert response.url == reverse('dashboard:settings')
+    settings_obj = SiteSettings.load()
+    assert settings_obj.company_name == 'Settings Page Shop'
+    assert settings_obj.theme == 'blue'
+
+
 @pytest.fixture
 def order(db):
     return Order.objects.create(
