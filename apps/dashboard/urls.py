@@ -21,4 +21,5 @@ urlpatterns = [
     path('products/new/', views.ProductCreateView.as_view(), name='product_create'),
     path('products/<uuid:pk>/edit/', views.ProductEditView.as_view(), name='product_edit'),
     path('products/<uuid:pk>/delete/', views.ProductDeleteView.as_view(), name='product_delete'),
+    path('live-stats/', views.LiveStatsView.as_view(), name='live_stats'),
 ]

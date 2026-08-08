@@ -94,6 +94,22 @@ def test_product_create(staff_client, category):
     assert created.description == '<p>Great product</p>'
 
 
+def test_product_edit_page_renders(staff_client, product):
+    # Regression test: the CKEditor 5 widget's template references the
+    # {% url 'ck_editor_5_upload_file' %} URL name unconditionally, even
+    # with no upload button configured -- if that URL isn't wired in
+    # config/urls.py, rendering the form 500s. Every other test in this
+    # file only POSTs (which redirects on success without ever rendering
+    # the widget), so this GET is the one that actually exercises it.
+    response = staff_client.get(reverse('dashboard:product_edit', args=[product.pk]))
+    assert response.status_code == 200
+
+
+def test_product_create_page_renders(staff_client):
+    response = staff_client.get(reverse('dashboard:product_create'))
+    assert response.status_code == 200
+
+
 def test_product_edit(staff_client, product, category):
     response = staff_client.post(reverse('dashboard:product_edit', args=[product.pk]), {
         'name': 'Updated Name',

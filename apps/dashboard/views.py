@@ -3,6 +3,7 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import login
 from django.contrib.auth.models import User
 from django.contrib.auth.views import LoginView, LogoutView
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils.decorators import method_decorator
@@ -11,6 +12,7 @@ from django.views import View
 from apps.accounts.forms import StyledAuthenticationForm
 from apps.core.models import SiteSettings
 from apps.dashboard.forms import CategoryForm, FirstSuperuserForm, ProductForm, SiteSettingsForm
+from apps.dashboard.live_stats import compute_stats, get_cached_stats
 from apps.orders.emails import send_order_status_update_email
 from apps.orders.models import ORDER_STATUS_CHOICES, Order
 from apps.products.models import Category, Product
@@ -222,3 +224,14 @@ class ProductDeleteView(View):
         product.delete()
         messages.success(request, f'Product "{name}" deleted.')
         return redirect('dashboard:product_list')
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class LiveStatsView(View):
+    def get(self, request):
+        # Falls back to a direct (uncached) computation if the background
+        # thread hasn't completed its first cycle yet -- e.g. right after
+        # a fresh gunicorn worker boot -- so the endpoint never returns
+        # empty just because the poll loop hasn't caught up.
+        stats = get_cached_stats() or compute_stats()
+        return JsonResponse(stats)

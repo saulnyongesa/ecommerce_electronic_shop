@@ -32,4 +32,35 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     }
+
+    var liveStatsIndicator = document.getElementById('liveStatsIndicator');
+    if (liveStatsIndicator) {
+        var liveStatsUrl = liveStatsIndicator.getAttribute('data-live-stats-url');
+        var updatedAtEl = document.getElementById('liveStatsUpdatedAt');
+
+        var poll = function () {
+            fetch(liveStatsUrl, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(function (response) { return response.json(); })
+                .then(function (data) {
+                    Object.keys(data).forEach(function (key) {
+                        var el = document.querySelector('[data-stat="' + key + '"]');
+                        if (el) {
+                            el.textContent = data[key];
+                        }
+                    });
+                    if (updatedAtEl && data.updated_at) {
+                        var updated = new Date(data.updated_at);
+                        var secondsAgo = Math.max(0, Math.round((Date.now() - updated.getTime()) / 1000));
+                        updatedAtEl.textContent = secondsAgo <= 1 ? 'just now' : secondsAgo + 's ago';
+                    }
+                })
+                .catch(function () {
+                    // A missed poll is not worth surfacing to the user --
+                    // the next interval just tries again.
+                });
+        };
+
+        poll();
+        setInterval(poll, 5000);
+    }
 });

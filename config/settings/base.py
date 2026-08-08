@@ -98,6 +98,10 @@ CKEDITOR_5_CONFIGS = {
         ],
     },
 }
+CKEDITOR_5_FILE_UPLOAD_PERMISSION = 'staff'
+CKEDITOR_5_MAX_FILE_SIZE = 5  # MB -- unused today (no upload button in the
+# configured toolbar), but the endpoint must resolve regardless (see
+# config/urls.py), so this bounds it if that ever changes.
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
