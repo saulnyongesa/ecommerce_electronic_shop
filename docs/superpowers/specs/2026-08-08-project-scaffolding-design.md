@@ -61,7 +61,7 @@ ecommerce_electronic_shop/
 ├── scripts/{setup_venv.ps1,setup_venv.sh}
 ├── manage.py
 ├── Procfile
-├── runtime.txt
+├── .python_version
 ├── .gitignore
 ├── README.md
 └── .env.example

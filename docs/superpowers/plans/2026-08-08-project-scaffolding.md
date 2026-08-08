@@ -10,7 +10,7 @@
 
 ## Global Constraints
 
-- Django 5.x, Python 3.12 (exact versions pinned in requirements files and `runtime.txt`).
+- Django 5.x, Python 3.12 (exact versions pinned in requirements files and `.python_version`).
 - Dependency management via pip + `requirements/{base,dev,prod}.txt` — no Poetry/Pipenv.
 - Settings are a split package: `config/settings/{base,dev,prod}.py`, chosen via `DJANGO_SETTINGS_MODULE` (defaults to `config.settings.dev`).
 - Apps created now: `core`, `accounts`, `products`, `orders`, `dashboard` — empty scaffolds only, no models/views/business logic.
@@ -51,7 +51,7 @@ ecommerce_electronic_shop/
 ├── manage.py                          # Task 3
 ├── pytest.ini                         # Task 7
 ├── Procfile                           # Task 9
-├── runtime.txt                        # Task 9
+├── .python_version                    # Task 9
 ├── .gitignore                         # Task 9
 ├── .env.example                       # Task 9
 └── README.md                          # Task 9
@@ -755,13 +755,13 @@ Note: `HEROKU_API_KEY`, `HEROKU_APP_NAME`, `HEROKU_EMAIL` must be added as repo 
 
 ---
 
-### Task 9: Housekeeping files (.gitignore, .env.example, Procfile, runtime.txt, README)
+### Task 9: Housekeeping files (.gitignore, .env.example, Procfile, .python_version, README)
 
 **Files:**
 - Create: `.gitignore`
 - Create: `.env.example`
 - Create: `Procfile`
-- Create: `runtime.txt`
+- Create: `.python_version`
 - Create: `README.md`
 
 **Interfaces:**
@@ -820,10 +820,10 @@ release: python manage.py migrate
 web: gunicorn config.wsgi --log-file -
 ```
 
-- [ ] **Step 4: Create `runtime.txt`**
+- [ ] **Step 4: Create `.python_version`**
 
 ```
-python-3.12.6
+3.12.6
 ```
 
 - [ ] **Step 5: Create `README.md`**
@@ -872,8 +872,8 @@ lint on every push/PR, auto-deploy to Heroku on push to `main`. Requires
 - [ ] **Step 6: Commit**
 
 ```bash
-git add .gitignore .env.example Procfile runtime.txt README.md
-git commit -m "Add housekeeping files (.gitignore, .env.example, Procfile, runtime.txt, README)"
+git add .gitignore .env.example Procfile .python_version README.md
+git commit -m "Add housekeeping files (.gitignore, .env.example, Procfile, .python_version, README)"
 ```
 
 ---
