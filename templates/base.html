@@ -13,48 +13,112 @@
     <link rel="stylesheet" href="{% static 'css/main.css' %}">
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
-        <div class="container">
-            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{% url 'home' %}">
+    <div class="topbar text-white py-2 d-none d-md-block">
+        <div class="container d-flex justify-content-between">
+            <div class="d-flex gap-3">
+                <span>Tel: {{ site_settings.tel|default:'+000 000 0000' }}</span>
+                <span>{{ site_settings.email|default:'info@example.com' }}</span>
+            </div>
+            <div class="d-flex gap-3">
+                <a href="{% url 'dashboard:home' %}">Sell on {{ site_settings.company_name|default:'Electronic Shop' }}</a>
+                <a href="#">Help</a>
+            </div>
+        </div>
+    </div>
+
+    <nav class="main-navbar sticky-top py-3">
+        <div class="container d-flex align-items-center gap-3 flex-wrap">
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2 me-2" href="{% url 'home' %}">
                 {% if site_settings.logo_webp %}
-                    <img src="{{ site_settings.logo_webp.url }}" alt="{{ site_settings.company_name }}" height="32">
+                    <img src="{{ site_settings.logo_webp.url }}" alt="{{ site_settings.company_name }}">
+                {% else %}
+                    <i class="bi bi-shop text-primary fs-3"></i>
                 {% endif %}
                 {{ site_settings.company_name|default:'Electronic Shop' }}
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto align-items-lg-center">
-                    <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Home</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'products:category_list' %}">Shop</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#">Cart</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#">Login</a></li>
-                </ul>
+
+            <form action="{% url 'products:category_list' %}" method="get" class="navbar-search flex-grow-1 d-none d-md-flex">
+                <div class="input-group">
+                    <input type="search" name="q" class="form-control" placeholder="Search products, brands and categories" aria-label="Search">
+                    <button class="btn" type="submit"><i class="bi bi-search"></i></button>
+                </div>
+            </form>
+
+            <div class="d-flex align-items-center gap-3 ms-auto">
+                <a href="{% url 'dashboard:login' %}" class="navbar-icon-link text-center small" title="Account" data-bs-toggle="tooltip">
+                    <i class="bi bi-person fs-5 d-block"></i>Account
+                </a>
+                <a href="#" class="navbar-icon-link text-center small" title="Cart" data-bs-toggle="tooltip">
+                    <i class="bi bi-cart3 fs-5 d-block"></i>Cart
+                    <span class="navbar-icon-badge badge rounded-pill text-bg-danger">0</span>
+                </a>
+                <button class="navbar-toggler border-0 d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
             </div>
         </div>
     </nav>
+
+    <div class="category-strip py-2 d-none d-lg-block">
+        <div class="container">
+            <div class="d-flex gap-4 overflow-auto">
+                <a href="{% url 'products:category_list' %}" class="fw-semibold">All Categories</a>
+                {% for category in nav_categories %}
+                    <a href="{% url 'products:category_detail' category.slug %}">{{ category.name }}</a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="collapse d-lg-none bg-white border-bottom" id="navbarNav">
+        <div class="container py-2">
+            <a class="d-block py-1 text-decoration-none" href="{% url 'home' %}">Home</a>
+            <a class="d-block py-1 text-decoration-none" href="{% url 'products:category_list' %}">Shop</a>
+            {% for category in nav_categories %}
+                <a class="d-block py-1 text-decoration-none" href="{% url 'products:category_detail' category.slug %}">{{ category.name }}</a>
+            {% endfor %}
+        </div>
+    </div>
 
     <main>
         {% block content %}{% endblock %}
     </main>
 
-    <footer class="bg-dark text-light-emphasis py-5 mt-5">
+    <section class="value-props py-4">
+        <div class="container">
+            <div class="row g-4 text-center">
+                <div class="col-md-4">
+                    <i class="bi bi-truck fs-2"></i>
+                    <p class="fw-semibold mb-0 mt-2">Fast and Reliable Delivery</p>
+                </div>
+                <div class="col-md-4">
+                    <i class="bi bi-headset fs-2"></i>
+                    <p class="fw-semibold mb-0 mt-2">Great Customer Support</p>
+                </div>
+                <div class="col-md-4">
+                    <i class="bi bi-patch-check fs-2"></i>
+                    <p class="fw-semibold mb-0 mt-2">Guaranteed Product Quality</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="site-footer text-light-emphasis py-5">
         <div class="container">
             <div class="row g-4">
                 <div class="col-md-4">
-                    <h5 class="text-white">{{ site_settings.company_name|default:'Electronic Shop' }}</h5>
+                    <h6>{{ site_settings.company_name|default:'Electronic Shop' }}</h6>
                     <p class="small mb-0">{{ site_settings.bio|default:'Your trusted source for phones, computers, and spare parts.' }}</p>
                 </div>
                 <div class="col-md-4">
-                    <h6 class="text-white">Contact</h6>
+                    <h6>Contact</h6>
                     <p class="small mb-0">Tel: {{ site_settings.tel|default:'+000 000 0000' }}<br>
                     WhatsApp: {{ site_settings.whatsapp|default:'+000 000 0000' }}<br>
                     Email: {{ site_settings.email|default:'info@example.com' }}<br>
                     Address: {{ site_settings.address|default:'Your Address Here' }}</p>
                 </div>
                 <div class="col-md-4">
-                    <h6 class="text-white">Quick Links</h6>
+                    <h6>Quick Links</h6>
                     <ul class="list-unstyled small">
                         <li><a class="link-light text-decoration-none" href="{% url 'home' %}">Home</a></li>
                         <li><a class="link-light text-decoration-none" href="{% url 'products:category_list' %}">Shop</a></li>

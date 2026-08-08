@@ -1,34 +1,52 @@
 {% extends 'dashboard/base_dashboard.html' %}
 
 {% block title %}Overview{% endblock %}
+{% block dashboard_title %}Overview{% endblock %}
 
 {% block dashboard_content %}
-<h2 class="h4 mb-4">Overview</h2>
-<div class="row g-3">
-    <div class="col-md-4">
-        <div class="card">
-            <div class="card-body">
-                <h6 class="card-subtitle text-muted mb-2">Company Name</h6>
-                <p class="card-text fw-semibold mb-0">{{ site_settings.company_name }}</p>
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="dashboard-stat-card p-3 d-flex align-items-center gap-3">
+            <div class="stat-icon"><i class="bi bi-box-seam"></i></div>
+            <div>
+                <p class="text-muted small mb-0">Products</p>
+                <p class="h4 mb-0">{{ product_count }}</p>
             </div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card">
-            <div class="card-body">
-                <h6 class="card-subtitle text-muted mb-2">Theme</h6>
-                <p class="card-text fw-semibold mb-0">{{ site_settings.get_theme_display }}</p>
+    <div class="col-md-3">
+        <div class="dashboard-stat-card p-3 d-flex align-items-center gap-3">
+            <div class="stat-icon"><i class="bi bi-grid"></i></div>
+            <div>
+                <p class="text-muted small mb-0">Categories</p>
+                <p class="h4 mb-0">{{ category_count }}</p>
             </div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card">
-            <div class="card-body">
-                <h6 class="card-subtitle text-muted mb-2">Logo</h6>
-                <p class="card-text fw-semibold mb-0">{% if site_settings.logo %}Uploaded{% else %}Not set{% endif %}</p>
+    <div class="col-md-3">
+        <div class="dashboard-stat-card p-3 d-flex align-items-center gap-3">
+            <div class="stat-icon"><i class="bi bi-palette"></i></div>
+            <div>
+                <p class="text-muted small mb-0">Theme</p>
+                <p class="h6 mb-0">{{ site_settings.get_theme_display }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="dashboard-stat-card p-3 d-flex align-items-center gap-3">
+            <div class="stat-icon"><i class="bi bi-image"></i></div>
+            <div>
+                <p class="text-muted small mb-0">Logo</p>
+                <p class="h6 mb-0">{% if site_settings.logo %}Uploaded{% else %}Not set{% endif %}</p>
             </div>
         </div>
     </div>
 </div>
-<p class="text-muted small mt-4">Product catalog, orders, and customer management sections will appear here as those features are built.</p>
+
+<div class="dashboard-stat-card p-4">
+    <h2 class="h6 mb-2">{{ site_settings.company_name }}</h2>
+    <p class="text-muted small mb-0">{{ site_settings.bio|default:'No bio set yet — edit your branding to add one.' }}</p>
+</div>
+
+<p class="text-muted small mt-4">Product, order, and customer management screens will appear in the sidebar as those features are built.</p>
 {% endblock %}

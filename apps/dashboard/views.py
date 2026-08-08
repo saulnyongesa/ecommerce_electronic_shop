@@ -9,6 +9,7 @@ from django.views import View
 
 from apps.core.models import SiteSettings
 from apps.dashboard.forms import FirstSuperuserForm, SiteSettingsForm
+from apps.products.models import Category, Product
 
 
 class SetupSuperuserView(View):
@@ -46,6 +47,8 @@ class DashboardHomeView(View):
     def get(self, request):
         return render(request, 'dashboard/home.html', {
             'site_settings': SiteSettings.load(),
+            'product_count': Product.objects.count(),
+            'category_count': Category.objects.count(),
         })
 
 

@@ -4,14 +4,16 @@
 
 {% block content %}
 <section class="container py-5">
-    <h1 class="h4 mb-4 text-center">Shop by Category</h1>
+    <div class="section-header">
+        <h2>Shop by Category</h2>
+    </div>
     <div class="row g-4">
         {% for category in categories %}
         <div class="col-6 col-md-3">
             <a href="{% url 'products:category_detail' category.slug %}" class="card category-tile text-decoration-none text-center h-100">
                 <div class="card-body">
-                    <i class="bi {{ category.icon|default:'bi-box' }} fs-1 text-primary"></i>
-                    <p class="card-text mt-2 mb-0 fw-semibold">{{ category.name }}</p>
+                    <i class="bi {{ category.icon|default:'bi-box' }} fs-1"></i>
+                    <p class="card-text mt-2 mb-0 fw-semibold text-body">{{ category.name }}</p>
                 </div>
             </a>
         </div>

@@ -1,17 +1,203 @@
-/* Electronic Shop styles */
+/* Electronic Shop styles — marketplace-style theme */
 
-.hero {
-    min-height: 60vh;
-    background: linear-gradient(135deg, #0d1b2a 0%, #1b263b 60%, #415a77 100%);
+:root {
+    --brand-primary: #0BA84A;
+    --brand-primary-dark: #087a37;
+    --brand-primary-rgb: 11, 168, 74;
+    --brand-accent: #E63946;
+    --brand-dark: #14181C;
+    --bs-primary: var(--brand-primary);
+    --bs-primary-rgb: var(--brand-primary-rgb);
+    --bs-link-color: var(--brand-primary);
+    --bs-link-hover-color: var(--brand-primary-dark);
 }
 
+body {
+    background-color: #F5F6F7;
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--brand-primary);
+    --bs-btn-border-color: var(--brand-primary);
+    --bs-btn-hover-bg: var(--brand-primary-dark);
+    --bs-btn-hover-border-color: var(--brand-primary-dark);
+    --bs-btn-active-bg: var(--brand-primary-dark);
+    --bs-btn-active-border-color: var(--brand-primary-dark);
+}
+
+/* Top utility bar */
+.topbar {
+    background-color: var(--brand-dark);
+    font-size: 0.8125rem;
+}
+
+.topbar a {
+    color: rgba(255, 255, 255, 0.75);
+    text-decoration: none;
+}
+
+.topbar a:hover {
+    color: #fff;
+}
+
+/* Main navbar */
+.main-navbar {
+    background-color: #fff;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.main-navbar .navbar-brand {
+    color: var(--brand-dark);
+    font-size: 1.35rem;
+}
+
+.main-navbar .navbar-brand img {
+    height: 34px;
+}
+
+.navbar-search {
+    max-width: 520px;
+}
+
+.navbar-search .btn {
+    background-color: var(--brand-primary);
+    border-color: var(--brand-primary);
+    color: #fff;
+}
+
+.navbar-icon-link {
+    color: var(--brand-dark);
+    text-decoration: none;
+    position: relative;
+}
+
+.navbar-icon-link:hover {
+    color: var(--brand-primary);
+}
+
+.navbar-icon-badge {
+    position: absolute;
+    top: -6px;
+    right: -10px;
+    font-size: 0.65rem;
+}
+
+/* Category strip under navbar */
+.category-strip {
+    background-color: var(--brand-primary);
+}
+
+.category-strip a {
+    color: #fff;
+    text-decoration: none;
+    font-size: 0.875rem;
+    white-space: nowrap;
+}
+
+.category-strip a:hover {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+/* Hero / promo banner */
+.hero {
+    background: linear-gradient(120deg, var(--brand-dark) 0%, #1f2937 100%);
+    color: #fff;
+    overflow: hidden;
+    position: relative;
+}
+
+.hero .badge-accent {
+    background-color: var(--brand-accent);
+}
+
+.countdown {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.countdown .countdown-segment {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.9rem;
+    min-width: 64px;
+    text-align: center;
+}
+
+.countdown .countdown-segment .value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.countdown .countdown-segment .label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.75;
+}
+
+/* Section headers */
+.section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+}
+
+.section-header h2 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.section-header a {
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* Category tiles */
 .category-tile {
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    background-color: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
 .category-tile:hover {
     transform: translateY(-4px);
-    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.08);
+    border-color: var(--brand-primary);
+}
+
+.category-tile .bi {
+    color: var(--brand-primary);
+}
+
+/* Product cards */
+.product-card {
+    background-color: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.08);
+}
+
+.product-card .badge-new {
+    position: absolute;
+    top: 0.6rem;
+    left: 0.6rem;
+    background-color: var(--brand-primary);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    z-index: 1;
 }
 
 .product-thumb {
@@ -20,7 +206,74 @@
     border-radius: 0.5rem;
 }
 
+.product-card .price {
+    color: var(--brand-primary);
+    font-weight: 700;
+}
+
+/* Value props band */
+.value-props {
+    background-color: #fff;
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.value-props .bi {
+    color: var(--brand-primary);
+}
+
+/* Footer */
+.site-footer {
+    background-color: var(--brand-dark);
+}
+
+.site-footer h6 {
+    color: #fff;
+    font-weight: 700;
+}
+
+/* Dashboard */
 .dashboard-sidebar {
-    width: 240px;
-    min-width: 240px;
+    width: 250px;
+    min-width: 250px;
+    background-color: var(--brand-dark) !important;
+}
+
+.dashboard-sidebar .nav-link {
+    border-radius: 0.5rem;
+    padding: 0.6rem 0.8rem;
+    color: rgba(255, 255, 255, 0.75) !important;
+}
+
+.dashboard-sidebar .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #fff !important;
+}
+
+.dashboard-sidebar .nav-link.active {
+    background-color: var(--brand-primary);
+    color: #fff !important;
+}
+
+.dashboard-topbar {
+    background-color: #fff;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.dashboard-stat-card {
+    background-color: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 0.75rem;
+}
+
+.dashboard-stat-card .stat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 0.6rem;
+    background-color: rgba(var(--brand-primary-rgb), 0.12);
+    color: var(--brand-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
 }

@@ -4,7 +4,9 @@
 
 {% block content %}
 <section class="container py-5">
-    <h1 class="h4 mb-4">{{ category.name }}</h1>
+    <div class="section-header">
+        <h2>{{ category.name }}</h2>
+    </div>
     <div class="row g-4">
         {% for product in products %}
         <div class="col-6 col-md-3">
@@ -15,8 +17,8 @@
                     {% else %}
                         <div class="product-thumb mb-3"></div>
                     {% endif %}
-                    <p class="card-text fw-semibold mb-1">{{ product.name }}</p>
-                    <p class="text-primary fw-bold">${{ product.price }}</p>
+                    <p class="card-text fw-semibold mb-1 text-body">{{ product.name }}</p>
+                    <p class="price mb-0">${{ product.price }}</p>
                 </div>
             </a>
         </div>

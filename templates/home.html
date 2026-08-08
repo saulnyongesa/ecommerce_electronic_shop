@@ -3,23 +3,52 @@
 {% block title %}Electronic Shop — Phones, Computers & Spare Parts{% endblock %}
 
 {% block content %}
-<section class="hero text-white text-center d-flex align-items-center">
+<section class="hero py-5">
     <div class="container">
-        <h1 class="display-4 fw-bold">Everything Electronic, One Store</h1>
-        <p class="lead">Genuine phones, computers, and spare parts — delivered fast, backed by warranty.</p>
-        <a href="#featured" class="btn btn-primary btn-lg mt-3">Shop Now</a>
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="badge badge-accent mb-3">Limited-time offer</span>
+                <h1 class="display-5 fw-bold">Save up to 30% on top electronics</h1>
+                <p class="lead text-white-50">Genuine phones, computers, and spare parts — delivered fast, backed by warranty.</p>
+                <a href="{% url 'products:category_list' %}" class="btn btn-primary btn-lg mt-2">Shop Now</a>
+            </div>
+            <div class="col-lg-5">
+                <p class="text-white-50 text-uppercase small mb-2">Offer ends in</p>
+                <div class="countdown" data-countdown-until="{{ promo_deadline }}">
+                    <div class="countdown-segment">
+                        <div class="value" data-segment="days">00</div>
+                        <div class="label">Days</div>
+                    </div>
+                    <div class="countdown-segment">
+                        <div class="value" data-segment="hours">00</div>
+                        <div class="label">Hours</div>
+                    </div>
+                    <div class="countdown-segment">
+                        <div class="value" data-segment="minutes">00</div>
+                        <div class="label">Min</div>
+                    </div>
+                    <div class="countdown-segment">
+                        <div class="value" data-segment="seconds">00</div>
+                        <div class="label">Sec</div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
 
 <section class="container py-5">
-    <h2 class="h4 mb-4 text-center">Shop by Category</h2>
+    <div class="section-header">
+        <h2>Shop by Category</h2>
+        <a href="{% url 'products:category_list' %}">View all</a>
+    </div>
     <div class="row g-4">
         {% for category in categories %}
         <div class="col-6 col-md-3">
             <a href="{% url 'products:category_detail' category.slug %}" class="card category-tile text-decoration-none text-center h-100">
                 <div class="card-body">
-                    <i class="bi {{ category.icon|default:'bi-box' }} fs-1 text-primary"></i>
-                    <p class="card-text mt-2 mb-0 fw-semibold">{{ category.name }}</p>
+                    <i class="bi {{ category.icon|default:'bi-box' }} fs-1"></i>
+                    <p class="card-text mt-2 mb-0 fw-semibold text-body">{{ category.name }}</p>
                 </div>
             </a>
         </div>
@@ -29,43 +58,26 @@
     </div>
 </section>
 
-<section class="bg-body-secondary py-5">
-    <div class="container">
-        <div class="row g-4 text-center">
-            <div class="col-md-3">
-                <i class="bi bi-shield-check fs-2 text-primary"></i>
-                <p class="fw-semibold mb-0 mt-2">Secure Payments</p>
-            </div>
-            <div class="col-md-3">
-                <i class="bi bi-truck fs-2 text-primary"></i>
-                <p class="fw-semibold mb-0 mt-2">Fast Delivery</p>
-            </div>
-            <div class="col-md-3">
-                <i class="bi bi-award fs-2 text-primary"></i>
-                <p class="fw-semibold mb-0 mt-2">Genuine Warranty</p>
-            </div>
-            <div class="col-md-3">
-                <i class="bi bi-headset fs-2 text-primary"></i>
-                <p class="fw-semibold mb-0 mt-2">24/7 Support</p>
-            </div>
-        </div>
-    </div>
-</section>
-
 <section class="container py-5" id="featured">
-    <h2 class="h4 mb-4 text-center">Featured Products</h2>
+    <div class="section-header">
+        <h2>Featured Products</h2>
+        <a href="{% url 'products:category_list' %}">View all</a>
+    </div>
     <div class="row g-4">
         {% for product in featured_products %}
         <div class="col-6 col-md-3">
             <a href="{% url 'products:product_detail' product.slug %}" class="card product-card text-decoration-none h-100">
+                {% if product.created_at > new_product_cutoff %}
+                    <span class="badge-new">New</span>
+                {% endif %}
                 <div class="card-body text-center">
                     {% if product.image %}
                         <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid mb-3" style="max-height:96px;">
                     {% else %}
                         <div class="product-thumb mb-3"></div>
                     {% endif %}
-                    <p class="card-text fw-semibold mb-1">{{ product.name }}</p>
-                    <p class="text-primary fw-bold">${{ product.price }}</p>
+                    <p class="card-text fw-semibold mb-1 text-body">{{ product.name }}</p>
+                    <p class="price mb-0">${{ product.price }}</p>
                 </div>
             </a>
         </div>
