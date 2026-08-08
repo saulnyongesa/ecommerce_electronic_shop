@@ -36,3 +36,8 @@ pytest
 CI/CD runs via GitHub Actions (`.github/workflows/ci-cd.yml`): tests and
 lint on every push/PR, auto-deploy to Heroku on push to `main`. Requires
 `HEROKU_API_KEY`, `HEROKU_APP_NAME`, `HEROKU_EMAIL` repo secrets.
+
+The `Procfile` pins `DJANGO_SETTINGS_MODULE=config.settings.prod` for the
+`release` and `web` process types, but as defense-in-depth (and so one-off
+dynos like `heroku run ...` also get prod settings) also set it as a Heroku
+config var: `heroku config:set DJANGO_SETTINGS_MODULE=config.settings.prod`.

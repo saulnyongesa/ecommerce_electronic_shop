@@ -45,8 +45,11 @@ jobs:
       - name: Lint
         run: ruff check .
 
+      - name: Apply migrations
+        run: python manage.py migrate
+
       - name: Check for missing migrations
-        run: python manage.py migrate --check
+        run: python manage.py makemigrations --check --dry-run
 
       - name: Run tests
         run: pytest
