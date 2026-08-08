@@ -1,0 +1,37 @@
+Project Concept: Electronic Shop E-commerce Platform
+
+Objective: Develop a highly customizable, secure, and performant e-commerce platform for an electronic shop using Django (Django REST Framework), PostgreSQL, and a responsive frontend (Django Templates, Bootstrap, Vanilla JS).
+
+Key Features & Requirements:
+
+1. System Initiation:
+   - On first run, force superuser setup.
+   - Disable Django default admin panel when DEBUG=False, moving all management to a custom, user-friendly dashboard.
+   - Use X-Frame-Options to render edit/upload forms within modals.
+
+2. Platform Customization:
+   - Dynamic Branding: Users upload a logo, which the system automatically converts to favicon and logo.webp.
+   - Meta Management: Editable company name, bio, and contact details (Tel, WhatsApp, Email, Physical Address).
+   - Theme Configuration: Allow users to select/customize site themes.
+
+3. Dashboard & Media:
+   - Media Library: Integrate Cloudinary for image/asset management (Heroku hosting environment).
+   - UI/UX: All management actions must have clear explanations/tooltips. Implement a sophisticated, lightweight modal system for Django messages (notifications) and recommendations.
+
+4. E-commerce Core:
+   - Product Management: Support categories (Phones, Computers, Spare Parts, etc.), unique non-sequential product identifiers (avoiding DB auto-IDs for security).
+   - Ordering:
+     - Real-time delivery integration (hooks for services like G4S).
+     - Automated receipt generation per purchase.
+     - Order status tracking (Shipping status).
+     - Cancellation & Refund logic (with transaction fee deduction).
+   - Customer Profile: User-specific carts, order history, and 2FA management (default False).
+
+5. Technical & Security:
+   - Multi-step forms with draft capabilities (storing progress in cookies/cache).
+   - API-First Architecture: Ensure all functionality is exposed via DRF endpoints for future mobile app integration.
+   - Security: Focus on secure data handling, 2FA, and non-predictable resource identifiers.
+   - CI/CD: Implementation of a robust CI/CD pipeline (e.g., GitHub Actions to Heroku).
+
+6. Environment Setup:
+   - Generate .venv, robust .gitignore, and necessary project scaffold.
