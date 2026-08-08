@@ -46,9 +46,15 @@
             </form>
 
             <div class="d-flex align-items-center gap-3 ms-auto">
-                <a href="{% url 'dashboard:login' %}" class="navbar-icon-link text-center small" title="Account" data-bs-toggle="tooltip">
+                {% if user.is_authenticated %}
+                <a href="{% url 'accounts:profile' %}" class="navbar-icon-link text-center small" title="My Account" data-bs-toggle="tooltip">
+                    <i class="bi bi-person-check fs-5 d-block"></i>Account
+                </a>
+                {% else %}
+                <a href="{% url 'accounts:login' %}" class="navbar-icon-link text-center small" title="Login or Register" data-bs-toggle="tooltip">
                     <i class="bi bi-person fs-5 d-block"></i>Account
                 </a>
+                {% endif %}
                 <a href="{% url 'orders:cart_detail' %}" class="navbar-icon-link text-center small" title="Cart" data-bs-toggle="tooltip">
                     <i class="bi bi-cart3 fs-5 d-block"></i>Cart
                     <span class="navbar-icon-badge badge rounded-pill text-bg-danger">{{ cart_item_count }}</span>

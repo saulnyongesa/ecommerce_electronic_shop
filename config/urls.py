@@ -7,6 +7,7 @@ urlpatterns = [
     path('api/', include('api.urls')),
     path('dashboard/', include('apps.dashboard.urls')),
     path('shop/', include('apps.products.urls')),
+    path('account/', include('apps.accounts.urls')),
     path('', include('apps.orders.urls')),
     path('', include('apps.core.urls')),
 ]
