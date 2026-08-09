@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Page Not Found{% endblock %}
+
+{% block content %}
+<section class="container py-5 text-center">
+    <i class="bi bi-signpost-split display-1 text-primary"></i>
+    <h1 class="h3 mt-3">We couldn't find that page</h1>
+    <p class="text-muted">The link may be broken, or the page may have moved.</p>
+    <a href="{% url 'home' %}" class="btn btn-primary mt-2">Back to Home</a>
+</section>
+
+{% if nav_categories %}
+<section class="container pb-5">
+    <div class="section-header">
+        <h2>Shop by Category</h2>
+    </div>
+    <div class="row g-4">
+        {% for category in nav_categories %}
+        <div class="col-6 col-md-3">
+            <a href="{% url 'products:category_detail' category.slug %}" class="card category-tile text-decoration-none text-center h-100">
+                <div class="card-body">
+                    <i class="bi {{ category.icon|default:'bi-box' }} fs-1"></i>
+                    <p class="card-text mt-2 mb-0 fw-semibold text-body">{{ category.name }}</p>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

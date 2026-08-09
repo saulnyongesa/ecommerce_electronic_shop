@@ -42,8 +42,8 @@ class Product(models.Model):
     price = models.DecimalField(max_digits=10, decimal_places=2)
     stock_quantity = models.PositiveIntegerField(default=0)
     image = models.ImageField(upload_to='products/', blank=True)
-    is_active = models.BooleanField(default=True)
-    created_at = models.DateTimeField(auto_now_add=True)
+    is_active = models.BooleanField(default=True, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -56,3 +56,27 @@ class Product(models.Model):
         if not self.slug:
             self.slug = unique_slug(Product, self.name)
         super().save(*args, **kwargs)
+
+
+class ProductView(models.Model):
+    """One row per (product, viewer, calendar day) -- the get_or_create in
+    apps.products.tracking.record_product_view() is what actually enforces
+    "don't count the same viewer twice in a day," this unique_together is
+    the DB-level backstop.
+
+    viewer_key (not a nullable `user` FK) is what the uniqueness is scoped
+    to: a nullable FK would let SQL's NULL-is-never-equal-to-NULL semantics
+    silently defeat the whole point of this table for every anonymous
+    visitor, since every anonymous row would have user=NULL. `user` is
+    kept alongside purely for dashboard display/analytics convenience.
+    """
+
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='view_events')
+    user = models.ForeignKey(
+        'auth.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='product_views',
+    )
+    viewer_key = models.CharField(max_length=150)
+    viewed_on = models.DateField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        unique_together = ('product', 'viewer_key', 'viewed_on')

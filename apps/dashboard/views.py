@@ -3,6 +3,7 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import login
 from django.contrib.auth.models import User
 from django.contrib.auth.views import LoginView, LogoutView
+from django.core.paginator import Paginator
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
@@ -17,6 +18,9 @@ from apps.orders.emails import send_order_status_update_email
 from apps.orders.models import ORDER_STATUS_CHOICES, Order
 from apps.orders.mpesa import MpesaClient
 from apps.products.models import Category, Product
+from apps.products.views import invalidate_product_cache
+
+DASHBOARD_PAGE_SIZE = 25
 
 
 class SetupSuperuserView(View):
@@ -99,8 +103,10 @@ class SettingsView(View):
 @method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
 class OrderListView(View):
     def get(self, request):
+        paginator = Paginator(Order.objects.all(), DASHBOARD_PAGE_SIZE)
+        page_obj = paginator.get_page(request.GET.get('page'))
         return render(request, 'dashboard/order_list.html', {
-            'orders': Order.objects.all(),
+            'orders': page_obj, 'page_obj': page_obj,
         })
 
 
@@ -214,6 +220,7 @@ class CategoryReassignProductView(View):
         new_category = get_object_or_404(Category, pk=request.POST.get('new_category'))
         product.category = new_category
         product.save()
+        invalidate_product_cache(product)
         messages.success(request, f'"{product.name}" moved to "{new_category.name}".')
         if category.products.exists():
             return redirect('dashboard:category_delete_blocked', pk=category.pk)
@@ -227,6 +234,7 @@ class CategoryUnpublishProductView(View):
         product = get_object_or_404(Product, pk=product_pk, category=category)
         product.is_active = False
         product.save()
+        invalidate_product_cache(product)
         messages.success(request, f'"{product.name}" unpublished.')
         return redirect('dashboard:category_delete_blocked', pk=category.pk)
 
@@ -234,8 +242,11 @@ class CategoryUnpublishProductView(View):
 @method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
 class ProductListView(View):
     def get(self, request):
+        products_qs = Product.objects.select_related('category').all()
+        paginator = Paginator(products_qs, DASHBOARD_PAGE_SIZE)
+        page_obj = paginator.get_page(request.GET.get('page'))
         return render(request, 'dashboard/product_list.html', {
-            'products': Product.objects.select_related('category').all(),
+            'products': page_obj, 'page_obj': page_obj,
         })
 
 
@@ -266,6 +277,7 @@ class ProductEditView(View):
         form = ProductForm(request.POST, request.FILES, instance=product)
         if form.is_valid():
             form.save()
+            invalidate_product_cache(product)
             messages.success(request, 'Product updated.')
             return redirect('dashboard:product_list')
         return render(request, 'dashboard/product_form.html', {
@@ -278,6 +290,7 @@ class ProductDeleteView(View):
     def post(self, request, pk):
         product = get_object_or_404(Product, pk=pk)
         name = product.name
+        invalidate_product_cache(product)
         product.delete()
         messages.success(request, f'Product "{name}" deleted.')
         return redirect('dashboard:product_list')
