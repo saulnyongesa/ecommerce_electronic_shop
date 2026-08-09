@@ -29,7 +29,7 @@ class SiteSettingsForm(BootstrapModelForm):
         model = SiteSettings
         fields = (
             'company_name', 'bio', 'tel', 'whatsapp', 'email', 'address',
-            'theme', 'logo',
+            'theme', 'logo', 'mpesa_enabled',
         )
 
 

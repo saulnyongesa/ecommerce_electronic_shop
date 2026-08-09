@@ -65,6 +65,7 @@ def test_checkout_creates_order_and_clears_cart(client, superuser_exists, produc
         'customer_email': 'jane@example.com',
         'customer_phone': '+123456789',
         'shipping_address': '123 Main St',
+        'payment_method': 'cash_on_delivery',
     })
     assert response.status_code == 302
     order = Order.objects.get(customer_email='jane@example.com')
@@ -81,6 +82,7 @@ def test_checkout_rejects_empty_cart(client, superuser_exists):
         'customer_email': 'jane@example.com',
         'customer_phone': '+123456789',
         'shipping_address': '123 Main St',
+        'payment_method': 'cash_on_delivery',
     })
     assert response.status_code == 302
     assert Order.objects.count() == 0
@@ -94,6 +96,7 @@ def test_checkout_snapshots_price_survives_later_price_change(client, superuser_
         'customer_email': 'jane@example.com',
         'customer_phone': '+123456789',
         'shipping_address': '123 Main St',
+        'payment_method': 'cash_on_delivery',
     })
     order_item = OrderItem.objects.get(product=product)
     assert order_item.unit_price == Decimal('25.00')
@@ -113,6 +116,7 @@ def test_order_confirmation_shows_receipt(client, superuser_exists, product):
         'customer_email': 'jane@example.com',
         'customer_phone': '+123456789',
         'shipping_address': '123 Main St',
+        'payment_method': 'cash_on_delivery',
     })
     order = Order.objects.get(customer_email='jane@example.com')
     response = client.get(reverse('orders:order_confirmation', args=[order.order_number]))

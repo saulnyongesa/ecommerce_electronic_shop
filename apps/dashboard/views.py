@@ -15,6 +15,7 @@ from apps.dashboard.forms import CategoryForm, FirstSuperuserForm, ProductForm, 
 from apps.dashboard.live_stats import compute_stats, get_cached_stats
 from apps.orders.emails import send_order_status_update_email
 from apps.orders.models import ORDER_STATUS_CHOICES, Order
+from apps.orders.mpesa import MpesaClient
 from apps.products.models import Category, Product
 
 
@@ -79,7 +80,9 @@ class BrandingEditView(View):
 class SettingsView(View):
     def get(self, request):
         form = SiteSettingsForm(instance=SiteSettings.load())
-        return render(request, 'dashboard/settings.html', {'form': form})
+        return render(request, 'dashboard/settings.html', {
+            'form': form, 'mpesa_configured': MpesaClient().is_configured(),
+        })
 
     def post(self, request):
         instance = SiteSettings.load()
@@ -88,7 +91,9 @@ class SettingsView(View):
             form.save()
             messages.success(request, 'Settings saved.')
             return redirect('dashboard:settings')
-        return render(request, 'dashboard/settings.html', {'form': form})
+        return render(request, 'dashboard/settings.html', {
+            'form': form, 'mpesa_configured': MpesaClient().is_configured(),
+        })
 
 
 @method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')

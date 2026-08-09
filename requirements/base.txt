@@ -8,3 +8,4 @@ django-cloudinary-storage>=0.3,<0.4
 cloudinary>=1.40,<2.0
 gunicorn>=22.0,<23.0
 django-ckeditor-5>=0.2,<0.3
+requests>=2.31,<3.0

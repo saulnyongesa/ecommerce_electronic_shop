@@ -87,6 +87,17 @@ LOGIN_URL = 'dashboard:login'
 
 DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='noreply@example.com')
 
+# M-Pesa (Safaricom Daraja API) -- all credentials come from env, never
+# hardcoded. Whether M-Pesa is actually offered at checkout is a separate,
+# dashboard-editable toggle (SiteSettings.mpesa_enabled), independent of
+# whether these env vars happen to be set.
+MPESA_ENVIRONMENT = env('MPESA_ENVIRONMENT', default='sandbox')
+MPESA_CONSUMER_KEY = env('MPESA_CONSUMER_KEY', default='')
+MPESA_CONSUMER_SECRET = env('MPESA_CONSUMER_SECRET', default='')
+MPESA_SHORTCODE = env('MPESA_SHORTCODE', default='')
+MPESA_PASSKEY = env('MPESA_PASSKEY', default='')
+MPESA_CALLBACK_URL = env('MPESA_CALLBACK_URL', default='')
+
 CKEDITOR_5_CONFIGS = {
     'default': {
         'toolbar': [

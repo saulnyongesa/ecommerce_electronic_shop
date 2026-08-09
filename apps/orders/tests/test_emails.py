@@ -35,6 +35,7 @@ def test_checkout_sends_confirmation_email(client, superuser_exists, product):
         'customer_email': 'jane@example.com',
         'customer_phone': '+123456789',
         'shipping_address': '123 Main St',
+        'payment_method': 'cash_on_delivery',
     })
 
     assert len(mail.outbox) == 1

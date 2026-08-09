@@ -33,6 +33,19 @@
                         </div>
                     </div>
 
+                    <div class="mb-4">
+                        <h6 class="text-muted small text-uppercase">Payment</h6>
+                        <p class="mb-0">
+                            {{ order.get_payment_method_display }} --
+                            <span class="badge text-bg-{% if order.payment_status == 'paid' %}success{% elif order.payment_status == 'failed' %}danger{% else %}secondary{% endif %}">
+                                {{ order.get_payment_status_display }}
+                            </span>
+                            {% if order.mpesa_receipt_number %}
+                            <br><span class="small text-muted">M-Pesa Receipt: {{ order.mpesa_receipt_number }}</span>
+                            {% endif %}
+                        </p>
+                    </div>
+
                     <div class="table-responsive mb-4">
                         <table class="table">
                             <thead>

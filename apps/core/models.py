@@ -28,6 +28,13 @@ class SiteSettings(models.Model):
 
     theme = models.CharField(max_length=20, choices=THEME_CHOICES, default='light')
 
+    mpesa_enabled = models.BooleanField(
+        default=False,
+        help_text='Offer M-Pesa as a checkout payment option. Credentials are still read from '
+                   'environment variables regardless of this setting -- this only controls whether '
+                   'customers are offered the option.',
+    )
+
     class Meta:
         verbose_name = 'Site Settings'
         verbose_name_plural = 'Site Settings'

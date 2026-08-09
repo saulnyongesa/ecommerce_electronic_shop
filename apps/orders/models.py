@@ -22,6 +22,17 @@ CANCELLABLE_STATUSES = {'pending', 'processing'}
 DELIVERY_FEE = Decimal('5.00')
 CANCELLATION_FEE_PERCENT = Decimal('5')
 
+PAYMENT_METHOD_CHOICES = [
+    ('cash_on_delivery', 'Cash on Delivery'),
+    ('mpesa', 'M-Pesa'),
+]
+
+PAYMENT_STATUS_CHOICES = [
+    ('pending', 'Pending'),
+    ('paid', 'Paid'),
+    ('failed', 'Failed'),
+]
+
 
 def generate_order_number():
     while True:
@@ -68,6 +79,11 @@ class Order(models.Model):
     shipping_address = models.TextField()
 
     status = models.CharField(max_length=20, choices=ORDER_STATUS_CHOICES, default='pending')
+
+    payment_method = models.CharField(max_length=20, choices=PAYMENT_METHOD_CHOICES, default='cash_on_delivery')
+    payment_status = models.CharField(max_length=20, choices=PAYMENT_STATUS_CHOICES, default='pending')
+    mpesa_checkout_request_id = models.CharField(max_length=100, blank=True)
+    mpesa_receipt_number = models.CharField(max_length=100, blank=True)
 
     delivery_provider = models.CharField(max_length=50, blank=True)
     tracking_number = models.CharField(max_length=100, blank=True)

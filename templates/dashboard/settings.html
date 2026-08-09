@@ -11,14 +11,37 @@
             <form method="post" enctype="multipart/form-data" novalidate>
                 {% csrf_token %}
                 {% for field in form %}
+                {% if field.name != 'mpesa_enabled' %}
                 <div class="mb-3">
                     <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
                     {{ field }}
                     {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
                     {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
                 </div>
+                {% endif %}
                 {% endfor %}
-                <button type="submit" class="btn btn-primary" title="Save all settings" data-bs-toggle="tooltip">
+
+                <hr class="my-4">
+                <h2 class="h6 mb-3">Payments</h2>
+                <div class="mb-2 form-check form-switch">
+                    {{ form.mpesa_enabled }}
+                    <label class="form-check-label" for="{{ form.mpesa_enabled.id_for_label }}">{{ form.mpesa_enabled.label }}</label>
+                </div>
+                <div class="form-text mb-3">{{ form.mpesa_enabled.help_text }}</div>
+                <div class="small">
+                    M-Pesa credentials:
+                    {% if mpesa_configured %}
+                    <span class="badge text-bg-success">Configured via environment variables</span>
+                    {% else %}
+                    <span class="badge text-bg-secondary">Not configured</span> -- set
+                    <code>MPESA_CONSUMER_KEY</code>, <code>MPESA_CONSUMER_SECRET</code>,
+                    <code>MPESA_SHORTCODE</code>, <code>MPESA_PASSKEY</code>, and
+                    <code>MPESA_CALLBACK_URL</code> as environment variables to enable M-Pesa,
+                    even if the toggle above is on.
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn btn-primary mt-4" title="Save all settings" data-bs-toggle="tooltip">
                     Save Settings
                 </button>
             </form>
@@ -26,7 +49,7 @@
     </div>
     <div class="col-lg-4">
         <div class="dashboard-stat-card p-3">
-            <p class="text-muted small mb-2">More settings sections (delivery provider, payment, notifications) will appear here as those features are built.</p>
+            <p class="text-muted small mb-2">More settings sections (appearance/colors, notifications) will appear here as those features are built.</p>
         </div>
     </div>
 </div>
