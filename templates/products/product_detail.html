@@ -7,9 +7,19 @@
     <div class="row g-4">
         <div class="col-md-6">
             {% if product.image %}
-                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid rounded">
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid rounded" id="productMainImage">
             {% else %}
                 <div class="product-thumb" style="height:320px;"></div>
+            {% endif %}
+            {% if product.images.all %}
+            <div class="d-flex gap-2 mt-3 flex-wrap">
+                {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-gallery-thumb rounded border" data-full="{{ product.image.url }}">
+                {% endif %}
+                {% for gallery_image in product.images.all %}
+                <img src="{{ gallery_image.image.url }}" alt="{{ product.name }}" class="product-gallery-thumb rounded border" data-full="{{ gallery_image.image.url }}">
+                {% endfor %}
+            </div>
             {% endif %}
         </div>
         <div class="col-md-6">

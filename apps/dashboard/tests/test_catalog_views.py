@@ -30,6 +30,13 @@ def product(category):
     )
 
 
+def _empty_gallery_management_form():
+    return {
+        'images-TOTAL_FORMS': '0', 'images-INITIAL_FORMS': '0',
+        'images-MIN_NUM_FORMS': '0', 'images-MAX_NUM_FORMS': '5',
+    }
+
+
 # --- Category CRUD ---
 
 def test_category_list_requires_staff(client, category):
@@ -87,6 +94,7 @@ def test_product_create(staff_client, category):
         'price': '19.99',
         'stock_quantity': '5',
         'is_active': 'on',
+        **_empty_gallery_management_form(),
     })
     assert response.status_code == 302
     created = Product.objects.get(name='New Product')
@@ -117,6 +125,7 @@ def test_product_edit(staff_client, product, category):
         'description': '',
         'price': '15.00',
         'stock_quantity': '3',
+        **_empty_gallery_management_form(),
     })
     assert response.status_code == 302
     product.refresh_from_db()
@@ -132,6 +141,7 @@ def test_product_edit_preserves_original_slug(staff_client, product, category):
         'description': '',
         'price': '15.00',
         'stock_quantity': '3',
+        **_empty_gallery_management_form(),
     })
     product.refresh_from_db()
     assert product.slug == original_slug

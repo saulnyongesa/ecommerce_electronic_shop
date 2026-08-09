@@ -81,6 +81,8 @@ def test_editing_product_in_dashboard_invalidates_cache(client, superuser_exists
         'description': '',
         'price': '5.00',
         'stock_quantity': '1',
+        'images-TOTAL_FORMS': '0', 'images-INITIAL_FORMS': '0',
+        'images-MIN_NUM_FORMS': '0', 'images-MAX_NUM_FORMS': '5',
     })
 
     assert cache.get(PRODUCT_DETAIL_CACHE_KEY.format(slug=product.slug)) is None

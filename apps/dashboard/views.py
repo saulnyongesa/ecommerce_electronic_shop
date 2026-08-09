@@ -4,6 +4,7 @@ from django.contrib.auth import login
 from django.contrib.auth.models import User
 from django.contrib.auth.views import LoginView, LogoutView
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -19,6 +20,7 @@ from apps.dashboard.forms import (
     DashboardUserEditForm,
     FirstSuperuserForm,
     ProductForm,
+    ProductImageFormSet,
     PromotionForm,
     SiteSettingsAppearanceForm,
     SiteSettingsForm,
@@ -335,15 +337,23 @@ class ProductListView(View):
 @method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
 class ProductCreateView(View):
     def get(self, request):
-        return render(request, 'dashboard/product_form.html', {'form': ProductForm(), 'is_edit': False})
+        return render(request, 'dashboard/product_form.html', {
+            'form': ProductForm(), 'formset': ProductImageFormSet(), 'is_edit': False,
+        })
 
     def post(self, request):
         form = ProductForm(request.POST, request.FILES)
-        if form.is_valid():
-            form.save()
+        formset = ProductImageFormSet(request.POST, request.FILES)
+        if form.is_valid() and formset.is_valid():
+            with transaction.atomic():
+                product = form.save()
+                formset.instance = product
+                formset.save()
             messages.success(request, 'Product created.')
             return redirect('dashboard:product_list')
-        return render(request, 'dashboard/product_form.html', {'form': form, 'is_edit': False})
+        return render(request, 'dashboard/product_form.html', {
+            'form': form, 'formset': formset, 'is_edit': False,
+        })
 
 
 @method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
@@ -356,26 +366,33 @@ class ProductEditView(View):
                 'form': form, 'modal_title': f'Edit {product.name}', 'submit_label': 'Save Changes',
             })
         return render(request, 'dashboard/product_form.html', {
-            'form': form, 'is_edit': True, 'product': product,
+            'form': form, 'formset': ProductImageFormSet(instance=product), 'is_edit': True, 'product': product,
         })
 
     def post(self, request, pk):
         product = get_object_or_404(Product, pk=pk)
         is_modal = request.POST.get('modal') == '1'
         form = ProductForm(request.POST, request.FILES, instance=product)
-        if form.is_valid():
-            form.save()
-            invalidate_product_cache(product)
-            if is_modal:
-                return render(request, 'dashboard/_form_success.html')
-            messages.success(request, 'Product updated.')
-            return redirect('dashboard:product_list')
+
         if is_modal:
+            if form.is_valid():
+                form.save()
+                invalidate_product_cache(product)
+                return render(request, 'dashboard/_form_success.html')
             return render(request, 'dashboard/_modal_form.html', {
                 'form': form, 'modal_title': f'Edit {product.name}', 'submit_label': 'Save Changes',
             })
+
+        formset = ProductImageFormSet(request.POST, request.FILES, instance=product)
+        if form.is_valid() and formset.is_valid():
+            with transaction.atomic():
+                form.save()
+                formset.save()
+            invalidate_product_cache(product)
+            messages.success(request, 'Product updated.')
+            return redirect('dashboard:product_list')
         return render(request, 'dashboard/product_form.html', {
-            'form': form, 'is_edit': True, 'product': product,
+            'form': form, 'formset': formset, 'is_edit': True, 'product': product,
         })
 
 

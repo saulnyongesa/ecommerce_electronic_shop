@@ -71,6 +71,20 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    document.querySelectorAll('.gallery-slot input[type="file"]').forEach(function (input) {
+        input.addEventListener('change', function () {
+            var preview = input.closest('.gallery-slot').querySelector('.gallery-preview');
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (event) {
+                    preview.src = event.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        });
+    });
+
     var liveStatsIndicator = document.getElementById('liveStatsIndicator');
     if (liveStatsIndicator) {
         var liveStatsUrl = liveStatsIndicator.getAttribute('data-live-stats-url');

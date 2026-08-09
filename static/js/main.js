@@ -35,4 +35,13 @@ document.addEventListener('DOMContentLoaded', function () {
         tick();
         setInterval(tick, 1000);
     }
+
+    var mainImage = document.getElementById('productMainImage');
+    if (mainImage) {
+        document.querySelectorAll('.product-gallery-thumb').forEach(function (thumb) {
+            thumb.addEventListener('click', function () {
+                mainImage.src = thumb.getAttribute('data-full');
+            });
+        });
+    }
 });

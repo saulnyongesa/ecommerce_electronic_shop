@@ -1,11 +1,12 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
+from django.forms import inlineformset_factory
 from django_ckeditor_5.widgets import CKEditor5Widget
 
 from apps.core.forms import BootstrapFormMixin, BootstrapModelForm
 from apps.core.models import Promotion, SiteSettings
-from apps.products.models import Category, Product
+from apps.products.models import MAX_GALLERY_IMAGES, Category, Product, ProductImage
 
 
 class FirstSuperuserForm(BootstrapFormMixin, UserCreationForm):
@@ -66,6 +67,18 @@ class ProductForm(BootstrapModelForm):
         widgets = {
             'description': CKEditor5Widget(config_name='default'),
         }
+
+
+class ProductImageForm(BootstrapModelForm):
+    class Meta:
+        model = ProductImage
+        fields = ['image']
+
+
+ProductImageFormSet = inlineformset_factory(
+    Product, ProductImage, form=ProductImageForm,
+    extra=MAX_GALLERY_IMAGES, max_num=MAX_GALLERY_IMAGES, can_delete=True, validate_max=True,
+)
 
 
 class CategoryForm(BootstrapModelForm):

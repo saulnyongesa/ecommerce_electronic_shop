@@ -58,6 +58,30 @@ class Product(models.Model):
         super().save(*args, **kwargs)
 
 
+MAX_GALLERY_IMAGES = 5
+
+
+class ProductImage(models.Model):
+    """Additional gallery images shown on the storefront product page,
+    separate from Product.image (the cover/thumbnail used everywhere else --
+    category grids, cards, dashboard list). Capped at MAX_GALLERY_IMAGES via
+    the dashboard's inline formset (max_num), not a DB constraint -- this is
+    an admin-only form, not a place that needs to defend against concurrent
+    writers racing past the limit.
+    """
+
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='images')
+    image = models.ImageField(upload_to='products/gallery/')
+    position = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['position', 'created_at']
+
+    def __str__(self):
+        return f'{self.product.name} image {self.pk}'
+
+
 class ProductView(models.Model):
     """One row per (product, viewer, calendar day) -- the get_or_create in
     apps.products.tracking.record_product_view() is what actually enforces
