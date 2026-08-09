@@ -12,7 +12,15 @@
                 {% csrf_token %}
                 {% for field in form %}
                 <div class="mb-3">
-                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <label class="form-label mb-0" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {% if field.name == 'category' %}
+                        <a href="#" class="small" data-modal-url="{% url 'dashboard:category_create' %}?modal=1"
+                           title="Create a new category without leaving this form" data-bs-toggle="tooltip">
+                            <i class="bi bi-plus-circle me-1"></i>New category
+                        </a>
+                        {% endif %}
+                    </div>
                     {{ field }}
                     {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
                     {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}

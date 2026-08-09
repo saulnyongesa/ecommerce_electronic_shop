@@ -137,16 +137,30 @@ class CategoryListView(View):
 
 @method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
 class CategoryCreateView(View):
+    """Doubles as a standalone dashboard page and as the target of the
+    product form's "+ New category" modal (?modal=1) -- the modal path
+    renders a tiny postMessage-relay template instead of redirecting, so
+    the product form can add the new option to its category <select>
+    in place rather than losing whatever the user had already typed by
+    reloading the whole page.
+    """
+
     def get(self, request):
-        return render(request, 'dashboard/category_form.html', {'form': CategoryForm(), 'is_edit': False})
+        is_modal = bool(request.GET.get('modal'))
+        template = 'dashboard/category_form_modal.html' if is_modal else 'dashboard/category_form.html'
+        return render(request, template, {'form': CategoryForm(), 'is_edit': False})
 
     def post(self, request):
+        is_modal = request.POST.get('modal') == '1'
         form = CategoryForm(request.POST)
         if form.is_valid():
-            form.save()
+            category = form.save()
+            if is_modal:
+                return render(request, 'dashboard/_category_form_success.html', {'category': category})
             messages.success(request, 'Category created.')
             return redirect('dashboard:category_list')
-        return render(request, 'dashboard/category_form.html', {'form': form, 'is_edit': False})
+        template = 'dashboard/category_form_modal.html' if is_modal else 'dashboard/category_form.html'
+        return render(request, template, {'form': form, 'is_edit': False})
 
 
 @method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
@@ -173,10 +187,48 @@ class CategoryEditView(View):
 class CategoryDeleteView(View):
     def post(self, request, pk):
         category = get_object_or_404(Category, pk=pk)
+        if category.products.exists():
+            return redirect('dashboard:category_delete_blocked', pk=category.pk)
         name = category.name
         category.delete()
         messages.success(request, f'Category "{name}" deleted.')
         return redirect('dashboard:category_list')
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class CategoryDeleteBlockedView(View):
+    def get(self, request, pk):
+        category = get_object_or_404(Category, pk=pk)
+        return render(request, 'dashboard/category_delete_blocked.html', {
+            'category': category,
+            'products': category.products.all(),
+            'other_categories': Category.objects.exclude(pk=category.pk),
+        })
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class CategoryReassignProductView(View):
+    def post(self, request, pk, product_pk):
+        category = get_object_or_404(Category, pk=pk)
+        product = get_object_or_404(Product, pk=product_pk, category=category)
+        new_category = get_object_or_404(Category, pk=request.POST.get('new_category'))
+        product.category = new_category
+        product.save()
+        messages.success(request, f'"{product.name}" moved to "{new_category.name}".')
+        if category.products.exists():
+            return redirect('dashboard:category_delete_blocked', pk=category.pk)
+        return redirect('dashboard:category_list')
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class CategoryUnpublishProductView(View):
+    def post(self, request, pk, product_pk):
+        category = get_object_or_404(Category, pk=pk)
+        product = get_object_or_404(Product, pk=product_pk, category=category)
+        product.is_active = False
+        product.save()
+        messages.success(request, f'"{product.name}" unpublished.')
+        return redirect('dashboard:category_delete_blocked', pk=category.pk)
 
 
 @method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')

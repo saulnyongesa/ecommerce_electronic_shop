@@ -17,6 +17,17 @@ urlpatterns = [
     path('categories/new/', views.CategoryCreateView.as_view(), name='category_create'),
     path('categories/<int:pk>/edit/', views.CategoryEditView.as_view(), name='category_edit'),
     path('categories/<int:pk>/delete/', views.CategoryDeleteView.as_view(), name='category_delete'),
+    path('categories/<int:pk>/delete/blocked/', views.CategoryDeleteBlockedView.as_view(), name='category_delete_blocked'),
+    path(
+        'categories/<int:pk>/items/<uuid:product_pk>/reassign/',
+        views.CategoryReassignProductView.as_view(),
+        name='category_reassign_product',
+    ),
+    path(
+        'categories/<int:pk>/items/<uuid:product_pk>/unpublish/',
+        views.CategoryUnpublishProductView.as_view(),
+        name='category_unpublish_product',
+    ),
     path('products/', views.ProductListView.as_view(), name='product_list'),
     path('products/new/', views.ProductCreateView.as_view(), name='product_create'),
     path('products/<uuid:pk>/edit/', views.ProductEditView.as_view(), name='product_edit'),

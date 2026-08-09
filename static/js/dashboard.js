@@ -29,6 +29,21 @@ document.addEventListener('DOMContentLoaded', function () {
             if (event.data === 'dashboard:formSuccess') {
                 modal.hide();
                 window.location.reload();
+            } else if (event.data && event.data.type === 'category-created') {
+                // Unlike the generic success path above, this does NOT
+                // reload the page -- it's triggered from inside the
+                // product form's "+ New category" modal, and reloading
+                // would silently discard whatever the user had already
+                // typed into the rest of the form.
+                modal.hide();
+                var select = document.getElementById('id_category');
+                if (select) {
+                    var option = document.createElement('option');
+                    option.value = event.data.id;
+                    option.textContent = event.data.name;
+                    option.selected = true;
+                    select.appendChild(option);
+                }
             }
         });
     }

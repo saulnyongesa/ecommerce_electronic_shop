@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Created</title></head>
+<body>
+    <script>
+        window.parent.postMessage(
+            {type: 'category-created', id: {{ category.pk }}, name: "{{ category.name|escapejs }}"},
+            window.location.origin
+        );
+    </script>
+</body>
+</html>
