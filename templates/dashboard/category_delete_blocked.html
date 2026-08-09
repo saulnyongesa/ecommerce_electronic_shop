@@ -45,11 +45,11 @@
                     </td>
                     <td class="text-end pe-3">
                         {% if product.is_active %}
-                        <form method="post" action="{% url 'dashboard:category_unpublish_product' category.pk product.pk %}"
-                              onsubmit="return confirm('Unpublish {{ product.name }}? It will be hidden from the storefront but not deleted.');">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-sm btn-outline-secondary">Unpublish</button>
-                        </form>
+                        <button type="button" class="btn btn-sm btn-outline-secondary"
+                                data-confirm-delete-url="{% url 'dashboard:category_unpublish_product' category.pk product.pk %}"
+                                data-confirm-delete-name="{{ product.name }}"
+                                data-confirm-delete-verb="Unpublish"
+                                data-confirm-delete-note="It will be hidden from the storefront but not deleted.">Unpublish</button>
                         {% else %}
                         <span class="text-muted small">Already unpublished</span>
                         {% endif %}

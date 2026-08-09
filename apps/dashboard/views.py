@@ -12,7 +12,16 @@ from django.views import View
 
 from apps.accounts.forms import StyledAuthenticationForm
 from apps.core.models import Promotion, SiteSettings
-from apps.dashboard.forms import CategoryForm, FirstSuperuserForm, ProductForm, PromotionForm, SiteSettingsForm
+from apps.dashboard.forms import (
+    CategoryForm,
+    FirstSuperuserForm,
+    ProductForm,
+    PromotionForm,
+    SiteSettingsAppearanceForm,
+    SiteSettingsForm,
+    SiteSettingsGeneralForm,
+    SiteSettingsPaymentsForm,
+)
 from apps.dashboard.live_stats import compute_stats, get_cached_stats
 from apps.orders.emails import send_order_status_update_email
 from apps.orders.models import ORDER_STATUS_CHOICES, Order
@@ -82,22 +91,61 @@ class BrandingEditView(View):
 
 @method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
 class SettingsView(View):
+    """The 'General' page of the settings submenu -- keeps the historical
+    'dashboard:settings' URL name/path so existing links and tests still
+    resolve, while apps.dashboard.forms.SiteSettingsGeneralForm narrows the
+    fields to company/contact/branding only. Payments and Appearance moved
+    to their own sub-pages (SettingsPaymentsView, SettingsAppearanceView).
+    """
+
     def get(self, request):
-        form = SiteSettingsForm(instance=SiteSettings.load())
-        return render(request, 'dashboard/settings.html', {
+        form = SiteSettingsGeneralForm(instance=SiteSettings.load())
+        return render(request, 'dashboard/settings_general.html', {'form': form})
+
+    def post(self, request):
+        instance = SiteSettings.load()
+        form = SiteSettingsGeneralForm(request.POST, request.FILES, instance=instance)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Settings saved.')
+            return redirect('dashboard:settings')
+        return render(request, 'dashboard/settings_general.html', {'form': form})
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class SettingsPaymentsView(View):
+    def get(self, request):
+        form = SiteSettingsPaymentsForm(instance=SiteSettings.load())
+        return render(request, 'dashboard/settings_payments.html', {
             'form': form, 'mpesa_configured': MpesaClient().is_configured(),
         })
 
     def post(self, request):
         instance = SiteSettings.load()
-        form = SiteSettingsForm(request.POST, request.FILES, instance=instance)
+        form = SiteSettingsPaymentsForm(request.POST, instance=instance)
         if form.is_valid():
             form.save()
             messages.success(request, 'Settings saved.')
-            return redirect('dashboard:settings')
-        return render(request, 'dashboard/settings.html', {
+            return redirect('dashboard:settings_payments')
+        return render(request, 'dashboard/settings_payments.html', {
             'form': form, 'mpesa_configured': MpesaClient().is_configured(),
         })
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class SettingsAppearanceView(View):
+    def get(self, request):
+        form = SiteSettingsAppearanceForm(instance=SiteSettings.load())
+        return render(request, 'dashboard/settings_appearance.html', {'form': form})
+
+    def post(self, request):
+        instance = SiteSettings.load()
+        form = SiteSettingsAppearanceForm(request.POST, instance=instance)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Settings saved.')
+            return redirect('dashboard:settings_appearance')
+        return render(request, 'dashboard/settings_appearance.html', {'form': form})
 
 
 @method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
@@ -173,17 +221,29 @@ class CategoryCreateView(View):
 class CategoryEditView(View):
     def get(self, request, pk):
         category = get_object_or_404(Category, pk=pk)
+        form = CategoryForm(instance=category)
+        if request.GET.get('modal'):
+            return render(request, 'dashboard/_modal_form.html', {
+                'form': form, 'modal_title': f'Edit {category.name}', 'submit_label': 'Save Changes',
+            })
         return render(request, 'dashboard/category_form.html', {
-            'form': CategoryForm(instance=category), 'is_edit': True, 'category': category,
+            'form': form, 'is_edit': True, 'category': category,
         })
 
     def post(self, request, pk):
         category = get_object_or_404(Category, pk=pk)
+        is_modal = request.POST.get('modal') == '1'
         form = CategoryForm(request.POST, instance=category)
         if form.is_valid():
             form.save()
+            if is_modal:
+                return render(request, 'dashboard/_form_success.html')
             messages.success(request, 'Category updated.')
             return redirect('dashboard:category_list')
+        if is_modal:
+            return render(request, 'dashboard/_modal_form.html', {
+                'form': form, 'modal_title': f'Edit {category.name}', 'submit_label': 'Save Changes',
+            })
         return render(request, 'dashboard/category_form.html', {
             'form': form, 'is_edit': True, 'category': category,
         })
@@ -268,18 +328,30 @@ class ProductCreateView(View):
 class ProductEditView(View):
     def get(self, request, pk):
         product = get_object_or_404(Product, pk=pk)
+        form = ProductForm(instance=product)
+        if request.GET.get('modal'):
+            return render(request, 'dashboard/_modal_form.html', {
+                'form': form, 'modal_title': f'Edit {product.name}', 'submit_label': 'Save Changes',
+            })
         return render(request, 'dashboard/product_form.html', {
-            'form': ProductForm(instance=product), 'is_edit': True, 'product': product,
+            'form': form, 'is_edit': True, 'product': product,
         })
 
     def post(self, request, pk):
         product = get_object_or_404(Product, pk=pk)
+        is_modal = request.POST.get('modal') == '1'
         form = ProductForm(request.POST, request.FILES, instance=product)
         if form.is_valid():
             form.save()
             invalidate_product_cache(product)
+            if is_modal:
+                return render(request, 'dashboard/_form_success.html')
             messages.success(request, 'Product updated.')
             return redirect('dashboard:product_list')
+        if is_modal:
+            return render(request, 'dashboard/_modal_form.html', {
+                'form': form, 'modal_title': f'Edit {product.name}', 'submit_label': 'Save Changes',
+            })
         return render(request, 'dashboard/product_form.html', {
             'form': form, 'is_edit': True, 'product': product,
         })
@@ -333,17 +405,29 @@ class PromotionCreateView(View):
 class PromotionEditView(View):
     def get(self, request, pk):
         promotion = get_object_or_404(Promotion, pk=pk)
+        form = PromotionForm(instance=promotion)
+        if request.GET.get('modal'):
+            return render(request, 'dashboard/_modal_form.html', {
+                'form': form, 'modal_title': f'Edit {promotion.title}', 'submit_label': 'Save Changes',
+            })
         return render(request, 'dashboard/promotion_form.html', {
-            'form': PromotionForm(instance=promotion), 'is_edit': True, 'promotion': promotion,
+            'form': form, 'is_edit': True, 'promotion': promotion,
         })
 
     def post(self, request, pk):
         promotion = get_object_or_404(Promotion, pk=pk)
+        is_modal = request.POST.get('modal') == '1'
         form = PromotionForm(request.POST, request.FILES, instance=promotion)
         if form.is_valid():
             form.save()
+            if is_modal:
+                return render(request, 'dashboard/_form_success.html')
             messages.success(request, 'Promotion updated.')
             return redirect('dashboard:promotion_list')
+        if is_modal:
+            return render(request, 'dashboard/_modal_form.html', {
+                'form': form, 'modal_title': f'Edit {promotion.title}', 'submit_label': 'Save Changes',
+            })
         return render(request, 'dashboard/promotion_form.html', {
             'form': form, 'is_edit': True, 'promotion': promotion,
         })

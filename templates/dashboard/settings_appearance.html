@@ -1,0 +1,29 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Settings — Appearance{% endblock %}
+{% block dashboard_title %}Settings{% endblock %}
+
+{% block dashboard_content %}
+{% include 'dashboard/includes/settings_nav.html' %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="dashboard-stat-card p-4">
+            <h2 class="h6 mb-3">Storefront Colors</h2>
+            <p class="text-muted small">Controls the color of the storefront's category menu, footer, and buttons. Changes apply immediately across the site.</p>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="mb-3">
+                    <label class="form-label d-block" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary mt-2" title="Save appearance settings" data-bs-toggle="tooltip">
+                    Save Settings
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,6 +1,7 @@
 import io
 
 from django.core.files.base import ContentFile
+from django.core.validators import RegexValidator
 from django.db import models
 from django.utils import timezone
 from PIL import Image
@@ -13,6 +14,11 @@ THEME_CHOICES = [
 
 FAVICON_SIZE = (32, 32)
 LOGO_WEBP_MAX_EDGE = 512
+
+hex_color_validator = RegexValidator(
+    regex=r'^#[0-9a-fA-F]{6}$',
+    message='Enter a hex color code, e.g. #0BA84A.',
+)
 
 
 class SiteSettings(models.Model):
@@ -35,6 +41,13 @@ class SiteSettings(models.Model):
                    'environment variables regardless of this setting -- this only controls whether '
                    'customers are offered the option.',
     )
+
+    # Storefront colour overrides -- defaults match the hardcoded brand
+    # colours already in static/css/main.css, so an untouched install
+    # renders identically to before these fields existed.
+    menu_color = models.CharField(max_length=7, default='#0BA84A', validators=[hex_color_validator])
+    footer_color = models.CharField(max_length=7, default='#14181C', validators=[hex_color_validator])
+    button_color = models.CharField(max_length=7, default='#0BA84A', validators=[hex_color_validator])
 
     class Meta:
         verbose_name = 'Site Settings'

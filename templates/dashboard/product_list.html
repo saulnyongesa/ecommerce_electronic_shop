@@ -31,12 +31,12 @@
                         {% endif %}
                     </td>
                     <td class="text-end pe-3">
+                        <a href="#" class="btn btn-sm btn-outline-secondary" data-modal-url="{% url 'dashboard:product_edit' product.pk %}?modal=1"
+                           title="Quick edit in a popup" data-bs-toggle="tooltip"><i class="bi bi-pencil-square"></i></a>
                         <a href="{% url 'dashboard:product_edit' product.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
-                        <form method="post" action="{% url 'dashboard:product_delete' product.pk %}" class="d-inline"
-                              onsubmit="return confirm('Delete {{ product.name }}? This cannot be undone.');">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
-                        </form>
+                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                data-confirm-delete-url="{% url 'dashboard:product_delete' product.pk %}"
+                                data-confirm-delete-name="{{ product.name }}">Delete</button>
                     </td>
                 </tr>
                 {% empty %}

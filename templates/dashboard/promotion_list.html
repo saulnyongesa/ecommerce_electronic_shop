@@ -31,12 +31,12 @@
                     <td class="text-muted small">{{ promotion.start_at|default:'Immediately' }}</td>
                     <td class="text-muted small">{{ promotion.end_at|default:'No end date' }}</td>
                     <td class="text-end pe-3">
+                        <a href="#" class="btn btn-sm btn-outline-secondary" data-modal-url="{% url 'dashboard:promotion_edit' promotion.pk %}?modal=1"
+                           title="Quick edit in a popup" data-bs-toggle="tooltip"><i class="bi bi-pencil-square"></i></a>
                         <a href="{% url 'dashboard:promotion_edit' promotion.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
-                        <form method="post" action="{% url 'dashboard:promotion_delete' promotion.pk %}" class="d-inline"
-                              onsubmit="return confirm('Delete {{ promotion.title }}? This cannot be undone.');">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
-                        </form>
+                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                data-confirm-delete-url="{% url 'dashboard:promotion_delete' promotion.pk %}"
+                                data-confirm-delete-name="{{ promotion.title }}">Delete</button>
                     </td>
                 </tr>
                 {% empty %}

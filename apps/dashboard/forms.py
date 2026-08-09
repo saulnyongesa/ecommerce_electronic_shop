@@ -33,6 +33,32 @@ class SiteSettingsForm(BootstrapModelForm):
         )
 
 
+class SiteSettingsGeneralForm(BootstrapModelForm):
+    class Meta:
+        model = SiteSettings
+        fields = ('company_name', 'bio', 'tel', 'whatsapp', 'email', 'address', 'theme', 'logo')
+
+
+class SiteSettingsPaymentsForm(BootstrapModelForm):
+    class Meta:
+        model = SiteSettings
+        fields = ('mpesa_enabled',)
+
+
+COLOR_INPUT_ATTRS = {'type': 'color', 'class': 'form-control form-control-color'}
+
+
+class SiteSettingsAppearanceForm(BootstrapModelForm):
+    class Meta:
+        model = SiteSettings
+        fields = ('menu_color', 'footer_color', 'button_color')
+        widgets = {
+            'menu_color': forms.TextInput(attrs=COLOR_INPUT_ATTRS),
+            'footer_color': forms.TextInput(attrs=COLOR_INPUT_ATTRS),
+            'button_color': forms.TextInput(attrs=COLOR_INPUT_ATTRS),
+        }
+
+
 class ProductForm(BootstrapModelForm):
     class Meta:
         model = Product

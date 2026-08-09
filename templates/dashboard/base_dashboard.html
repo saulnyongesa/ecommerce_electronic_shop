@@ -43,7 +43,7 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link{% if request.resolver_match.url_name == 'settings' %} active{% endif %}" href="{% url 'dashboard:settings' %}">
+                    <a class="nav-link{% if request.resolver_match.url_name == 'settings' or request.resolver_match.url_name == 'settings_payments' or request.resolver_match.url_name == 'settings_appearance' %} active{% endif %}" href="{% url 'dashboard:settings' %}">
                         <i class="bi bi-gear me-2"></i>Settings
                     </a>
                 </li>
@@ -85,6 +85,28 @@
                 </div>
                 <div class="modal-body p-0">
                     <iframe id="dashboardModalFrame" src="about:blank" style="width:100%;height:60vh;border:0;"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="confirmDeleteTitle">Confirm delete</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <span id="confirmDeleteVerb">Delete</span> <strong id="confirmDeleteName"></strong>?
+                    <span id="confirmDeleteNote">This cannot be undone.</span>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <form method="post" id="confirmDeleteForm">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger" id="confirmDeleteSubmit">Delete</button>
+                    </form>
                 </div>
             </div>
         </div>

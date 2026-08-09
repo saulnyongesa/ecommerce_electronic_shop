@@ -48,6 +48,29 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    var deleteModalEl = document.getElementById('confirmDeleteModal');
+    if (deleteModalEl) {
+        var deleteModal = new bootstrap.Modal(deleteModalEl);
+        var deleteForm = document.getElementById('confirmDeleteForm');
+        var deleteNameEl = document.getElementById('confirmDeleteName');
+        var deleteVerbEl = document.getElementById('confirmDeleteVerb');
+        var deleteNoteEl = document.getElementById('confirmDeleteNote');
+        var deleteSubmitEl = document.getElementById('confirmDeleteSubmit');
+
+        document.querySelectorAll('[data-confirm-delete-url]').forEach(function (trigger) {
+            trigger.addEventListener('click', function (event) {
+                event.preventDefault();
+                var verb = trigger.getAttribute('data-confirm-delete-verb') || 'Delete';
+                deleteForm.action = trigger.getAttribute('data-confirm-delete-url');
+                deleteNameEl.textContent = trigger.getAttribute('data-confirm-delete-name') || 'this item';
+                deleteVerbEl.textContent = verb;
+                deleteNoteEl.textContent = trigger.getAttribute('data-confirm-delete-note') || 'This cannot be undone.';
+                deleteSubmitEl.textContent = verb;
+                deleteModal.show();
+            });
+        });
+    }
+
     var liveStatsIndicator = document.getElementById('liveStatsIndicator');
     if (liveStatsIndicator) {
         var liveStatsUrl = liveStatsIndicator.getAttribute('data-live-stats-url');

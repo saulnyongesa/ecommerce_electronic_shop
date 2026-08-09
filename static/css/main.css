@@ -17,8 +17,8 @@ body {
 }
 
 .btn-primary {
-    --bs-btn-bg: var(--brand-primary);
-    --bs-btn-border-color: var(--brand-primary);
+    --bs-btn-bg: var(--brand-button, var(--brand-primary));
+    --bs-btn-border-color: var(--brand-button, var(--brand-primary));
     --bs-btn-hover-bg: var(--brand-primary-dark);
     --bs-btn-hover-border-color: var(--brand-primary-dark);
     --bs-btn-active-bg: var(--brand-primary-dark);
@@ -60,8 +60,8 @@ body {
 }
 
 .navbar-search .btn {
-    background-color: var(--brand-primary);
-    border-color: var(--brand-primary);
+    background-color: var(--brand-button, var(--brand-primary));
+    border-color: var(--brand-button, var(--brand-primary));
     color: #fff;
 }
 
@@ -84,7 +84,7 @@ body {
 
 /* Category strip under navbar */
 .category-strip {
-    background-color: var(--brand-primary);
+    background-color: var(--brand-menu, var(--brand-primary));
 }
 
 .category-strip a {
@@ -224,7 +224,7 @@ body {
 
 /* Footer */
 .site-footer {
-    background-color: var(--brand-dark);
+    background-color: var(--brand-footer, var(--brand-dark));
 }
 
 .site-footer h6 {
