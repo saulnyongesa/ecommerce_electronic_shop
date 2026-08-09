@@ -82,3 +82,31 @@ class PromotionForm(BootstrapModelForm):
             'start_at': forms.DateTimeInput(attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
             'end_at': forms.DateTimeInput(attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
         }
+
+
+class DashboardUserCreateForm(BootstrapFormMixin, UserCreationForm):
+    """Creates dashboard operator accounts, not customer accounts --
+    customer self-registration stays on the public accounts:register flow.
+    is_staff defaults on since that's the point of this form; a superuser
+    can still uncheck it for a limited-access account.
+    """
+
+    email = forms.EmailField(required=True)
+    is_staff = forms.BooleanField(required=False, initial=True, label='Staff access (can log into the dashboard)')
+
+    class Meta(UserCreationForm.Meta):
+        model = User
+        fields = ('username', 'email', 'is_staff')
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.is_staff = self.cleaned_data['is_staff']
+        if commit:
+            user.save()
+        return user
+
+
+class DashboardUserEditForm(BootstrapModelForm):
+    class Meta:
+        model = User
+        fields = ('first_name', 'last_name', 'email', 'is_active', 'is_staff')

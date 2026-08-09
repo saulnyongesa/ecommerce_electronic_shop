@@ -4,6 +4,7 @@ from django.contrib.auth import login
 from django.contrib.auth.models import User
 from django.contrib.auth.views import LoginView, LogoutView
 from django.core.paginator import Paginator
+from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
@@ -14,6 +15,8 @@ from apps.accounts.forms import StyledAuthenticationForm
 from apps.core.models import Promotion, SiteSettings
 from apps.dashboard.forms import (
     CategoryForm,
+    DashboardUserCreateForm,
+    DashboardUserEditForm,
     FirstSuperuserForm,
     ProductForm,
     PromotionForm,
@@ -441,3 +444,94 @@ class PromotionDeleteView(View):
         promotion.delete()
         messages.success(request, f'Promotion "{title}" deleted.')
         return redirect('dashboard:promotion_list')
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class UserListView(View):
+    def get(self, request):
+        users_qs = User.objects.all().order_by('-date_joined')
+
+        query = request.GET.get('q', '').strip()
+        if query:
+            users_qs = users_qs.filter(
+                Q(username__icontains=query) | Q(email__icontains=query)
+                | Q(first_name__icontains=query) | Q(last_name__icontains=query)
+            )
+
+        role = request.GET.get('role')
+        if role == 'staff':
+            users_qs = users_qs.filter(is_staff=True)
+        elif role == 'customer':
+            users_qs = users_qs.filter(is_staff=False)
+
+        status = request.GET.get('status')
+        if status == 'active':
+            users_qs = users_qs.filter(is_active=True)
+        elif status == 'inactive':
+            users_qs = users_qs.filter(is_active=False)
+
+        paginator = Paginator(users_qs, DASHBOARD_PAGE_SIZE)
+        page_obj = paginator.get_page(request.GET.get('page'))
+        return render(request, 'dashboard/user_list.html', {
+            'users': page_obj, 'page_obj': page_obj,
+            'query': query, 'role': role or '', 'status': status or '',
+        })
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class UserCreateView(View):
+    def get(self, request):
+        return render(request, 'dashboard/user_form.html', {'form': DashboardUserCreateForm(), 'is_edit': False})
+
+    def post(self, request):
+        form = DashboardUserCreateForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'User created.')
+            return redirect('dashboard:user_list')
+        return render(request, 'dashboard/user_form.html', {'form': form, 'is_edit': False})
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class UserEditView(View):
+    def get(self, request, pk):
+        user_obj = get_object_or_404(User, pk=pk)
+        form = DashboardUserEditForm(instance=user_obj)
+        if request.GET.get('modal'):
+            return render(request, 'dashboard/_modal_form.html', {
+                'form': form, 'modal_title': f'Edit {user_obj.username}', 'submit_label': 'Save Changes',
+            })
+        return render(request, 'dashboard/user_form.html', {
+            'form': form, 'is_edit': True, 'user_obj': user_obj,
+        })
+
+    def post(self, request, pk):
+        user_obj = get_object_or_404(User, pk=pk)
+        is_modal = request.POST.get('modal') == '1'
+        form = DashboardUserEditForm(request.POST, instance=user_obj)
+        if form.is_valid():
+            form.save()
+            if is_modal:
+                return render(request, 'dashboard/_form_success.html')
+            messages.success(request, 'User updated.')
+            return redirect('dashboard:user_list')
+        if is_modal:
+            return render(request, 'dashboard/_modal_form.html', {
+                'form': form, 'modal_title': f'Edit {user_obj.username}', 'submit_label': 'Save Changes',
+            })
+        return render(request, 'dashboard/user_form.html', {
+            'form': form, 'is_edit': True, 'user_obj': user_obj,
+        })
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class UserDeactivateView(View):
+    def post(self, request, pk):
+        user_obj = get_object_or_404(User, pk=pk)
+        if user_obj.pk == request.user.pk:
+            messages.error(request, "You can't deactivate your own account.")
+            return redirect('dashboard:user_list')
+        user_obj.is_active = False
+        user_obj.save(update_fields=['is_active'])
+        messages.success(request, f'{user_obj.username} deactivated.')
+        return redirect('dashboard:user_list')

@@ -43,15 +43,15 @@
                     </a>
                 </li>
                 <li class="nav-item">
+                    <a class="nav-link{% if request.resolver_match.url_name == 'user_list' or request.resolver_match.url_name == 'user_create' or request.resolver_match.url_name == 'user_edit' %} active{% endif %}" href="{% url 'dashboard:user_list' %}">
+                        <i class="bi bi-people me-2"></i>Users
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link{% if request.resolver_match.url_name == 'settings' or request.resolver_match.url_name == 'settings_payments' or request.resolver_match.url_name == 'settings_appearance' %} active{% endif %}" href="{% url 'dashboard:settings' %}">
                         <i class="bi bi-gear me-2"></i>Settings
                     </a>
                 </li>
-            </ul>
-            <hr class="border-secondary-subtle my-4">
-            <p class="text-white-50 small text-uppercase mb-2">Coming soon</p>
-            <ul class="nav flex-column gap-1">
-                <li class="nav-item"><span class="nav-link disabled"><i class="bi bi-people me-2"></i>Customers</span></li>
             </ul>
         </nav>
 

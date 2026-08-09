@@ -39,4 +39,8 @@ urlpatterns = [
     path('promotions/new/', views.PromotionCreateView.as_view(), name='promotion_create'),
     path('promotions/<int:pk>/edit/', views.PromotionEditView.as_view(), name='promotion_edit'),
     path('promotions/<int:pk>/delete/', views.PromotionDeleteView.as_view(), name='promotion_delete'),
+    path('users/', views.UserListView.as_view(), name='user_list'),
+    path('users/new/', views.UserCreateView.as_view(), name='user_create'),
+    path('users/<int:pk>/edit/', views.UserEditView.as_view(), name='user_edit'),
+    path('users/<int:pk>/deactivate/', views.UserDeactivateView.as_view(), name='user_deactivate'),
 ]
