@@ -14,7 +14,7 @@ from apps.orders.cart import get_or_create_cart
 from apps.orders.delivery import get_delivery_provider
 from apps.orders.emails import send_order_cancellation_email, send_order_confirmation_email
 from apps.orders.forms import CheckoutForm, OrderTrackingForm
-from apps.orders.models import CANCELLATION_FEE_PERCENT, DELIVERY_FEE, CartItem, Order, OrderItem
+from apps.orders.models import CANCELLATION_FEE_PERCENT, CartItem, Order, OrderItem
 from apps.orders.mpesa import MpesaClient, normalize_phone_number
 from apps.products.models import Product
 
@@ -60,7 +60,9 @@ def checkout(request):
         form = CheckoutForm(request.POST, mpesa_available=mpesa_available)
         if form.is_valid():
             subtotal = cart.total()
-            total = subtotal + DELIVERY_FEE
+            delivery_location = form.cleaned_data['delivery_location']
+            delivery_fee = delivery_location.fee if delivery_location else Decimal('0.00')
+            total = subtotal + delivery_fee
             payment_method = form.cleaned_data['payment_method']
             if payment_method == 'mpesa' and not mpesa_available:
                 payment_method = 'cash_on_delivery'
@@ -72,7 +74,9 @@ def checkout(request):
                 customer_phone=form.cleaned_data['customer_phone'],
                 shipping_address=form.cleaned_data['shipping_address'],
                 subtotal=subtotal,
-                delivery_fee=DELIVERY_FEE,
+                delivery_location=delivery_location,
+                delivery_fee=delivery_fee,
+                delivery_fee_pending=delivery_location is None,
                 total=total,
                 payment_method=payment_method,
             )

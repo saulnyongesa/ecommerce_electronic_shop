@@ -15,6 +15,7 @@ urlpatterns = [
     path('settings/appearance/', views.SettingsAppearanceView.as_view(), name='settings_appearance'),
     path('orders/', views.OrderListView.as_view(), name='order_list'),
     path('orders/<uuid:pk>/', views.OrderDetailView.as_view(), name='order_detail'),
+    path('orders/<uuid:pk>/delivery-fee/', views.OrderSetDeliveryFeeView.as_view(), name='order_set_delivery_fee'),
     path('categories/', views.CategoryListView.as_view(), name='category_list'),
     path('categories/new/', views.CategoryCreateView.as_view(), name='category_create'),
     path('categories/<int:pk>/edit/', views.CategoryEditView.as_view(), name='category_edit'),
@@ -43,4 +44,16 @@ urlpatterns = [
     path('users/new/', views.UserCreateView.as_view(), name='user_create'),
     path('users/<int:pk>/edit/', views.UserEditView.as_view(), name='user_edit'),
     path('users/<int:pk>/deactivate/', views.UserDeactivateView.as_view(), name='user_deactivate'),
+    path('delivery-locations/', views.DeliveryLocationListView.as_view(), name='delivery_location_list'),
+    path('delivery-locations/new/', views.DeliveryLocationCreateView.as_view(), name='delivery_location_create'),
+    path(
+        'delivery-locations/<int:pk>/edit/',
+        views.DeliveryLocationEditView.as_view(),
+        name='delivery_location_edit',
+    ),
+    path(
+        'delivery-locations/<int:pk>/delete/',
+        views.DeliveryLocationDeleteView.as_view(),
+        name='delivery_location_delete',
+    ),
 ]

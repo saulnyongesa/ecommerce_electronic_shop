@@ -1,0 +1,48 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Delivery Locations{% endblock %}
+{% block dashboard_title %}Delivery Locations{% endblock %}
+
+{% block dashboard_content %}
+<p class="text-muted mb-3">Customers pick their city/town at checkout and pay the fee listed here. If their city/town isn't listed, their order is flagged for staff to call and arrange delivery.</p>
+<div class="d-flex justify-content-end mb-3">
+    <a href="{% url 'dashboard:delivery_location_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>New Location
+    </a>
+</div>
+
+<div class="dashboard-stat-card">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr><th class="ps-3">City / Town</th><th>Fee</th><th>Active</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for location in locations %}
+                <tr>
+                    <td class="ps-3">{{ location.name }}</td>
+                    <td>${{ location.fee }}</td>
+                    <td>
+                        {% if location.is_active %}
+                        <span class="badge text-bg-success">Active</span>
+                        {% else %}
+                        <span class="badge text-bg-secondary">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end pe-3">
+                        <a href="#" class="btn btn-sm btn-outline-secondary" data-modal-url="{% url 'dashboard:delivery_location_edit' location.pk %}?modal=1"
+                           title="Quick edit in a popup" data-bs-toggle="tooltip"><i class="bi bi-pencil-square"></i></a>
+                        <a href="{% url 'dashboard:delivery_location_edit' location.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                data-confirm-delete-url="{% url 'dashboard:delivery_location_delete' location.pk %}"
+                                data-confirm-delete-name="{{ location.name }}">Delete</button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-center text-muted py-4">No delivery locations yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

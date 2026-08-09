@@ -7,8 +7,9 @@ Order Number: {{ order.order_number }}
 {{ item.product_name }} x {{ item.quantity }} - ${{ item.line_total }}
 {% endfor %}
 Subtotal: ${{ order.subtotal }}
-Delivery Fee: ${{ order.delivery_fee }}
-Total: ${{ order.total }}
+{% if order.delivery_fee_pending %}Delivery Fee: To be confirmed -- our team will call {{ order.customer_phone }} to arrange delivery to your area.
+{% else %}Delivery Fee: ${{ order.delivery_fee }}
+{% endif %}Total: ${{ order.total }}{% if order.delivery_fee_pending %} + delivery{% endif %}
 
 Shipping Address:
 {{ order.shipping_address }}

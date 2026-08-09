@@ -19,7 +19,6 @@ ORDER_STATUS_CHOICES = [
 
 CANCELLABLE_STATUSES = {'pending', 'processing'}
 
-DELIVERY_FEE = Decimal('5.00')
 CANCELLATION_FEE_PERCENT = Decimal('5')
 
 PAYMENT_METHOD_CHOICES = [
@@ -32,6 +31,26 @@ PAYMENT_STATUS_CHOICES = [
     ('paid', 'Paid'),
     ('failed', 'Failed'),
 ]
+
+
+class DeliveryLocation(models.Model):
+    """Admin-managed city/town -> flat delivery fee lookup, shown as a
+    dropdown at checkout. Leaving the dropdown on "not listed" (Order gets
+    delivery_location=None) is what "expect a call from staff" maps to --
+    Order.delivery_fee_pending flags that case so the dashboard can surface
+    it and staff can fill in the real fee after calling the customer.
+    """
+
+    name = models.CharField(max_length=150, unique=True, help_text='e.g. "Nairobi CBD" or "Nakuru Town"')
+    fee = models.DecimalField(max_digits=10, decimal_places=2)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['name']
+
+    def __str__(self):
+        return f'{self.name} (${self.fee})'
 
 
 def generate_order_number():
@@ -87,6 +106,13 @@ class Order(models.Model):
 
     delivery_provider = models.CharField(max_length=50, blank=True)
     tracking_number = models.CharField(max_length=100, blank=True)
+    delivery_location = models.ForeignKey(
+        DeliveryLocation, on_delete=models.SET_NULL, null=True, blank=True, related_name='orders',
+    )
+    delivery_fee_pending = models.BooleanField(
+        default=False,
+        help_text="Customer's city/town wasn't in the delivery list -- staff need to call them and set the fee.",
+    )
 
     subtotal = models.DecimalField(max_digits=10, decimal_places=2)
     delivery_fee = models.DecimalField(max_digits=10, decimal_places=2)

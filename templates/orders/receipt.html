@@ -63,8 +63,20 @@
                             </tbody>
                             <tfoot>
                                 <tr><td colspan="3" class="text-end">Subtotal</td><td class="text-end">${{ order.subtotal }}</td></tr>
-                                <tr><td colspan="3" class="text-end">Delivery Fee</td><td class="text-end">${{ order.delivery_fee }}</td></tr>
-                                <tr class="fw-bold"><td colspan="3" class="text-end">Total</td><td class="text-end price">${{ order.total }}</td></tr>
+                                <tr>
+                                    <td colspan="3" class="text-end">Delivery Fee</td>
+                                    <td class="text-end">
+                                        {% if order.delivery_fee_pending %}
+                                        <span class="text-muted small">To be confirmed</span>
+                                        {% else %}
+                                        ${{ order.delivery_fee }}
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr class="fw-bold"><td colspan="3" class="text-end">Total</td><td class="text-end price">${{ order.total }}{% if order.delivery_fee_pending %}<span class="small text-muted"> + delivery</span>{% endif %}</td></tr>
+                                {% if order.delivery_fee_pending %}
+                                <tr><td colspan="4" class="text-center small text-muted">Our team will call {{ order.customer_phone }} to confirm your delivery fee for {{ order.shipping_address }}.</td></tr>
+                                {% endif %}
                                 {% if order.status == 'cancelled' %}
                                 <tr class="text-danger"><td colspan="3" class="text-end">Transaction Fee</td><td class="text-end">-${{ order.transaction_fee }}</td></tr>
                                 <tr class="fw-bold text-danger"><td colspan="3" class="text-end">Refund Amount</td><td class="text-end">${{ order.refund_amount }}</td></tr>

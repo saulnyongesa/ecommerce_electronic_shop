@@ -6,6 +6,7 @@ from django_ckeditor_5.widgets import CKEditor5Widget
 
 from apps.core.forms import BootstrapFormMixin, BootstrapModelForm
 from apps.core.models import Promotion, SiteSettings
+from apps.orders.models import DeliveryLocation
 from apps.products.models import MAX_GALLERY_IMAGES, Category, Product, ProductImage
 
 
@@ -95,6 +96,12 @@ class PromotionForm(BootstrapModelForm):
             'start_at': forms.DateTimeInput(attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
             'end_at': forms.DateTimeInput(attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
         }
+
+
+class DeliveryLocationForm(BootstrapModelForm):
+    class Meta:
+        model = DeliveryLocation
+        fields = ['name', 'fee', 'is_active']
 
 
 class DashboardUserCreateForm(BootstrapFormMixin, UserCreationForm):

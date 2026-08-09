@@ -1,7 +1,9 @@
 from django import forms
 
 from apps.core.forms import BootstrapForm
-from apps.orders.models import PAYMENT_METHOD_CHOICES
+from apps.orders.models import PAYMENT_METHOD_CHOICES, DeliveryLocation
+
+NOT_LISTED_LABEL = "My city/town isn't listed -- call me to arrange delivery"
 
 
 class CheckoutForm(BootstrapForm):
@@ -9,6 +11,10 @@ class CheckoutForm(BootstrapForm):
     customer_email = forms.EmailField(label='Email')
     customer_phone = forms.CharField(max_length=50, label='Phone')
     shipping_address = forms.CharField(widget=forms.Textarea, label='Shipping address')
+    delivery_location = forms.ModelChoiceField(
+        queryset=DeliveryLocation.objects.filter(is_active=True),
+        required=False, label='City / Town', empty_label=NOT_LISTED_LABEL,
+    )
     payment_method = forms.ChoiceField(
         choices=PAYMENT_METHOD_CHOICES, initial='cash_on_delivery', widget=forms.RadioSelect,
     )

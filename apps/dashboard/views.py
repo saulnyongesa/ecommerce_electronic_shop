@@ -1,3 +1,5 @@
+from decimal import Decimal, InvalidOperation
+
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import login
@@ -18,6 +20,7 @@ from apps.dashboard.forms import (
     CategoryForm,
     DashboardUserCreateForm,
     DashboardUserEditForm,
+    DeliveryLocationForm,
     FirstSuperuserForm,
     ProductForm,
     ProductImageFormSet,
@@ -29,7 +32,7 @@ from apps.dashboard.forms import (
 )
 from apps.dashboard.live_stats import compute_stats, get_cached_stats
 from apps.orders.emails import send_order_status_update_email
-from apps.orders.models import ORDER_STATUS_CHOICES, Order
+from apps.orders.models import ORDER_STATUS_CHOICES, DeliveryLocation, Order
 from apps.orders.mpesa import MpesaClient
 from apps.products.models import Category, Product
 from apps.products.views import invalidate_product_cache
@@ -484,6 +487,90 @@ class PromotionDeleteView(View):
         promotion.delete()
         messages.success(request, f'Promotion "{title}" deleted.')
         return redirect('dashboard:promotion_list')
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class DeliveryLocationListView(View):
+    def get(self, request):
+        return render(request, 'dashboard/delivery_location_list.html', {
+            'locations': DeliveryLocation.objects.all(),
+        })
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class DeliveryLocationCreateView(View):
+    def get(self, request):
+        return render(request, 'dashboard/delivery_location_form.html', {
+            'form': DeliveryLocationForm(), 'is_edit': False,
+        })
+
+    def post(self, request):
+        form = DeliveryLocationForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Delivery location created.')
+            return redirect('dashboard:delivery_location_list')
+        return render(request, 'dashboard/delivery_location_form.html', {'form': form, 'is_edit': False})
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class DeliveryLocationEditView(View):
+    def get(self, request, pk):
+        location = get_object_or_404(DeliveryLocation, pk=pk)
+        form = DeliveryLocationForm(instance=location)
+        if request.GET.get('modal'):
+            return render(request, 'dashboard/_modal_form.html', {
+                'form': form, 'modal_title': f'Edit {location.name}', 'submit_label': 'Save Changes',
+            })
+        return render(request, 'dashboard/delivery_location_form.html', {
+            'form': form, 'is_edit': True, 'location': location,
+        })
+
+    def post(self, request, pk):
+        location = get_object_or_404(DeliveryLocation, pk=pk)
+        is_modal = request.POST.get('modal') == '1'
+        form = DeliveryLocationForm(request.POST, instance=location)
+        if form.is_valid():
+            form.save()
+            if is_modal:
+                return render(request, 'dashboard/_form_success.html')
+            messages.success(request, 'Delivery location updated.')
+            return redirect('dashboard:delivery_location_list')
+        if is_modal:
+            return render(request, 'dashboard/_modal_form.html', {
+                'form': form, 'modal_title': f'Edit {location.name}', 'submit_label': 'Save Changes',
+            })
+        return render(request, 'dashboard/delivery_location_form.html', {
+            'form': form, 'is_edit': True, 'location': location,
+        })
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class DeliveryLocationDeleteView(View):
+    def post(self, request, pk):
+        location = get_object_or_404(DeliveryLocation, pk=pk)
+        name = location.name
+        location.delete()
+        messages.success(request, f'Delivery location "{name}" deleted.')
+        return redirect('dashboard:delivery_location_list')
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class OrderSetDeliveryFeeView(View):
+    def post(self, request, pk):
+        order = get_object_or_404(Order, pk=pk)
+        try:
+            fee = Decimal(request.POST.get('delivery_fee', ''))
+        except (InvalidOperation, TypeError):
+            messages.error(request, 'Enter a valid delivery fee.')
+            return redirect('dashboard:order_detail', pk=order.pk)
+
+        order.delivery_fee = fee
+        order.delivery_fee_pending = False
+        order.total = order.subtotal + fee
+        order.save()
+        messages.success(request, f'Delivery fee set to ${fee} for order {order.order_number}.')
+        return redirect('dashboard:order_detail', pk=order.pk)
 
 
 @method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')

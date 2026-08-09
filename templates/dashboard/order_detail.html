@@ -22,7 +22,13 @@
                 </tbody>
                 <tfoot>
                     <tr><td colspan="3" class="text-end">Subtotal</td><td class="text-end">${{ order.subtotal }}</td></tr>
-                    <tr><td colspan="3" class="text-end">Delivery</td><td class="text-end">${{ order.delivery_fee }}</td></tr>
+                    <tr>
+                        <td colspan="3" class="text-end">
+                            Delivery{% if order.delivery_location %} ({{ order.delivery_location.name }}){% endif %}
+                            {% if order.delivery_fee_pending %}<span class="badge text-bg-warning ms-1">Awaiting call</span>{% endif %}
+                        </td>
+                        <td class="text-end">${{ order.delivery_fee }}</td>
+                    </tr>
                     <tr class="fw-bold"><td colspan="3" class="text-end">Total</td><td class="text-end price">${{ order.total }}</td></tr>
                 </tfoot>
             </table>
@@ -38,6 +44,17 @@
     </div>
 
     <div class="col-md-4">
+        {% if order.delivery_fee_pending %}
+        <div class="dashboard-stat-card p-4 mb-4">
+            <h2 class="h6 mb-2 text-warning-emphasis"><i class="bi bi-telephone me-1"></i>Delivery fee needed</h2>
+            <p class="text-muted small mb-3">This customer's city/town wasn't in the delivery list. Call them, agree a delivery fee, then enter it here.</p>
+            <form method="post" action="{% url 'dashboard:order_set_delivery_fee' order.pk %}" class="d-flex gap-2">
+                {% csrf_token %}
+                <input type="number" step="0.01" min="0" name="delivery_fee" class="form-control" placeholder="0.00" required>
+                <button type="submit" class="btn btn-primary">Set</button>
+            </form>
+        </div>
+        {% endif %}
         <div class="dashboard-stat-card p-4">
             <h2 class="h6 mb-3">Status</h2>
             <form method="post">

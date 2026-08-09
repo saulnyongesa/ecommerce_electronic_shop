@@ -4,7 +4,7 @@ import pytest
 from django.contrib.auth.models import User
 from django.urls import reverse
 
-from apps.orders.models import CartItem, Order, OrderItem
+from apps.orders.models import CartItem, DeliveryLocation, Order, OrderItem
 from apps.products.models import Category, Product
 
 
@@ -73,6 +73,48 @@ def test_checkout_creates_order_and_clears_cart(client, superuser_exists, produc
     assert order.total == order.subtotal + order.delivery_fee
     assert OrderItem.objects.filter(order=order, product=product, quantity=2).exists()
     assert CartItem.objects.count() == 0
+
+
+@pytest.mark.django_db
+def test_checkout_with_listed_delivery_location_sets_fee(client, superuser_exists, product):
+    location = DeliveryLocation.objects.create(name='Nairobi CBD', fee=Decimal('3.50'))
+    client.post(reverse('orders:add_to_cart', args=[product.pk]), {'quantity': 1})
+    client.post(reverse('orders:checkout'), {
+        'customer_name': 'Jane Doe', 'customer_email': 'jane-loc@example.com',
+        'customer_phone': '+123456789', 'shipping_address': '123 Main St',
+        'payment_method': 'cash_on_delivery', 'delivery_location': location.pk,
+    })
+    order = Order.objects.get(customer_email='jane-loc@example.com')
+    assert order.delivery_location == location
+    assert order.delivery_fee == Decimal('3.50')
+    assert order.delivery_fee_pending is False
+    assert order.total == order.subtotal + Decimal('3.50')
+
+
+@pytest.mark.django_db
+def test_checkout_without_delivery_location_flags_pending(client, superuser_exists, product):
+    client.post(reverse('orders:add_to_cart', args=[product.pk]), {'quantity': 1})
+    client.post(reverse('orders:checkout'), {
+        'customer_name': 'Jane Doe', 'customer_email': 'jane-nolocation@example.com',
+        'customer_phone': '+123456789', 'shipping_address': '123 Main St',
+        'payment_method': 'cash_on_delivery',
+    })
+    order = Order.objects.get(customer_email='jane-nolocation@example.com')
+    assert order.delivery_location is None
+    assert order.delivery_fee == Decimal('0.00')
+    assert order.delivery_fee_pending is True
+    assert order.total == order.subtotal
+
+
+@pytest.mark.django_db
+def test_checkout_only_offers_active_delivery_locations(client, superuser_exists, product):
+    DeliveryLocation.objects.create(name='Active Town', fee=Decimal('2.00'), is_active=True)
+    DeliveryLocation.objects.create(name='Inactive Town', fee=Decimal('2.00'), is_active=False)
+    client.post(reverse('orders:add_to_cart', args=[product.pk]), {'quantity': 1})
+    response = client.get(reverse('orders:checkout'))
+    content = response.content.decode()
+    assert 'Active Town' in content
+    assert 'Inactive Town' not in content
 
 
 @pytest.mark.django_db
