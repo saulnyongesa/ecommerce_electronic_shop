@@ -36,6 +36,7 @@ urlpatterns = [
     path('products/<uuid:pk>/edit/', views.ProductEditView.as_view(), name='product_edit'),
     path('products/<uuid:pk>/delete/', views.ProductDeleteView.as_view(), name='product_delete'),
     path('live-stats/', views.LiveStatsView.as_view(), name='live_stats'),
+    path('analytics-data/', views.AnalyticsDataView.as_view(), name='analytics_data'),
     path('promotions/', views.PromotionListView.as_view(), name='promotion_list'),
     path('promotions/new/', views.PromotionCreateView.as_view(), name='promotion_create'),
     path('promotions/<int:pk>/edit/', views.PromotionEditView.as_view(), name='promotion_edit'),

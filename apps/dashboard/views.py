@@ -16,6 +16,7 @@ from django.views import View
 
 from apps.accounts.forms import StyledAuthenticationForm
 from apps.core.models import Promotion, SiteSettings
+from apps.dashboard.analytics import dashboard_analytics
 from apps.dashboard.forms import (
     CategoryForm,
     DashboardUserCreateForm,
@@ -423,6 +424,13 @@ class LiveStatsView(View):
         # empty just because the poll loop hasn't caught up.
         stats = get_cached_stats() or compute_stats()
         return JsonResponse(stats)
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class AnalyticsDataView(View):
+    def get(self, request):
+        period = request.GET.get('period', 'daily')
+        return JsonResponse(dashboard_analytics(period))
 
 
 @method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
