@@ -29,6 +29,30 @@ def laptops(db):
     return Category.objects.create(name='Filter Test Laptops')
 
 
+def test_product_list_search_by_name(staff_client, phones):
+    Product.objects.create(name='Samsung Galaxy S24', category=phones, price=Decimal('1.00'))
+    Product.objects.create(name='iPhone 15', category=phones, price=Decimal('1.00'))
+    response = staff_client.get(reverse('dashboard:product_list'), {'q': 'Galaxy'})
+    content = response.content.decode()
+    assert 'Samsung Galaxy S24' in content
+    assert 'iPhone 15' not in content
+
+
+def test_product_list_search_is_case_insensitive(staff_client, phones):
+    Product.objects.create(name='Wireless Earbuds', category=phones, price=Decimal('1.00'))
+    response = staff_client.get(reverse('dashboard:product_list'), {'q': 'wireless'})
+    assert b'Wireless Earbuds' in response.content
+
+
+def test_product_list_search_combines_with_category_filter(staff_client, phones, laptops):
+    Product.objects.create(name='Gaming Laptop', category=laptops, price=Decimal('1.00'))
+    Product.objects.create(name='Gaming Phone', category=phones, price=Decimal('1.00'))
+    response = staff_client.get(reverse('dashboard:product_list'), {'q': 'Gaming', 'category': laptops.slug})
+    content = response.content.decode()
+    assert 'Gaming Laptop' in content
+    assert 'Gaming Phone' not in content
+
+
 def test_product_list_filters_by_category(staff_client, phones, laptops):
     Product.objects.create(name='Phone One', category=phones, price=Decimal('1.00'))
     Product.objects.create(name='Laptop One', category=laptops, price=Decimal('1.00'))

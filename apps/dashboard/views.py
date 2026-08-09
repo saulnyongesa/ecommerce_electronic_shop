@@ -316,6 +316,10 @@ class ProductListView(View):
     def get(self, request):
         products_qs = Product.objects.select_related('category').all()
 
+        query = request.GET.get('q', '').strip()
+        if query:
+            products_qs = products_qs.filter(name__icontains=query)
+
         category_slug = request.GET.get('category', '')
         if category_slug:
             products_qs = products_qs.filter(category__slug=category_slug)
@@ -329,7 +333,7 @@ class ProductListView(View):
         paginator = Paginator(products_qs, DASHBOARD_PAGE_SIZE)
         page_obj = paginator.get_page(request.GET.get('page'))
         return render(request, 'dashboard/product_list.html', {
-            'products': page_obj, 'page_obj': page_obj,
+            'products': page_obj, 'page_obj': page_obj, 'query': query,
             'categories': Category.objects.all(), 'selected_category': category_slug, 'selected_status': status,
         })
 
