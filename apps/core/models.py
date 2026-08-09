@@ -2,6 +2,7 @@ import io
 
 from django.core.files.base import ContentFile
 from django.db import models
+from django.utils import timezone
 from PIL import Image
 
 THEME_CHOICES = [
@@ -76,3 +77,39 @@ class SiteSettings(models.Model):
         buffer = io.BytesIO()
         image.save(buffer, format='WEBP')
         self.logo_webp.save('logo.webp', ContentFile(buffer.getvalue()), save=False)
+
+
+class Promotion(models.Model):
+    title = models.CharField(max_length=200)
+    description = models.TextField(blank=True)
+    image = models.ImageField(upload_to='promotions/', blank=True)
+    link_url = models.CharField(max_length=500, blank=True)
+    is_active = models.BooleanField(default=True)
+    start_at = models.DateTimeField(null=True, blank=True, help_text='Leave blank to start immediately.')
+    end_at = models.DateTimeField(null=True, blank=True, help_text='Leave blank to run indefinitely.')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        # -pk as a tiebreaker: two rows created within the same DB
+        # timestamp-storage resolution (e.g. two admin actions a
+        # millisecond apart, or a bulk import) would otherwise sort in
+        # whatever order the DB happens to return ties, which isn't
+        # actually "most recent" and isn't stable across queries either.
+        ordering = ['-created_at', '-pk']
+
+    def __str__(self):
+        return self.title
+
+    @classmethod
+    def current(cls):
+        """The promotion shown in the home page hero, if any -- is_active
+        plus within its optional start/end window. Falls back to the
+        most-viewed/best-sellers CTA (apps.core.views.home) when this
+        returns None."""
+        now = timezone.now()
+        return (
+            cls.objects.filter(is_active=True)
+            .filter(models.Q(start_at__isnull=True) | models.Q(start_at__lte=now))
+            .filter(models.Q(end_at__isnull=True) | models.Q(end_at__gte=now))
+            .first()
+        )

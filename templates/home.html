@@ -5,13 +5,19 @@
 {% block content %}
 <section class="hero py-5">
     <div class="container">
+        {% if promotion %}
         <div class="row align-items-center g-4">
             <div class="col-lg-7">
-                <span class="badge badge-accent mb-3">Limited-time offer</span>
-                <h1 class="display-5 fw-bold">Save up to 30% on top electronics</h1>
-                <p class="lead text-white-50">Genuine phones, computers, and spare parts — delivered fast, backed by warranty.</p>
+                <span class="badge badge-accent mb-3">Promotion</span>
+                <h1 class="display-5 fw-bold">{{ promotion.title }}</h1>
+                {% if promotion.description %}<p class="lead text-white-50">{{ promotion.description }}</p>{% endif %}
+                {% if promotion.link_url %}
+                <a href="{{ promotion.link_url }}" class="btn btn-primary btn-lg mt-2">Shop Now</a>
+                {% else %}
                 <a href="{% url 'products:category_list' %}" class="btn btn-primary btn-lg mt-2">Shop Now</a>
+                {% endif %}
             </div>
+            {% if promo_deadline %}
             <div class="col-lg-5">
                 <p class="text-white-50 text-uppercase small mb-2">Offer ends in</p>
                 <div class="countdown" data-countdown-until="{{ promo_deadline }}">
@@ -33,7 +39,25 @@
                     </div>
                 </div>
             </div>
+            {% elif promotion.image %}
+            <div class="col-lg-5">
+                <img src="{{ promotion.image.url }}" alt="{{ promotion.title }}" class="img-fluid rounded">
+            </div>
+            {% endif %}
         </div>
+        {% else %}
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="badge badge-accent mb-3">Discover</span>
+                <h1 class="display-5 fw-bold">Genuine phones, computers &amp; spare parts</h1>
+                <p class="lead text-white-50">Not sure where to start? See what other shoppers are loving right now.</p>
+                <div class="d-flex gap-2 flex-wrap mt-2">
+                    <a href="{% url 'products:most_viewed' %}" class="btn btn-primary btn-lg">Browse Most Viewed</a>
+                    <a href="{% url 'products:best_sellers' %}" class="btn btn-outline-light btn-lg">Browse Best Sellers</a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
     </div>
 </section>
 

@@ -3,9 +3,11 @@ from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, render
 
 from apps.products.models import Category, Product
+from apps.products.stats import most_purchased_products, most_viewed_products
 from apps.products.tracking import record_product_view
 
 CATEGORY_PAGE_SIZE = 24
+DISCOVERY_PAGE_SIZE = 24
 PRODUCT_DETAIL_CACHE_TTL = 300  # seconds
 PRODUCT_DETAIL_CACHE_KEY = 'product_detail:{slug}'
 
@@ -26,6 +28,22 @@ def category_detail(request, slug):
         'category': category,
         'products': page_obj,
         'page_obj': page_obj,
+    })
+
+
+def most_viewed(request):
+    products = most_viewed_products(limit=DISCOVERY_PAGE_SIZE)
+    return render(request, 'products/discovery_list.html', {
+        'page_title': 'Most Viewed',
+        'products': products,
+    })
+
+
+def best_sellers(request):
+    products = most_purchased_products(limit=DISCOVERY_PAGE_SIZE)
+    return render(request, 'products/discovery_list.html', {
+        'page_title': 'Best Sellers',
+        'products': products,
     })
 
 

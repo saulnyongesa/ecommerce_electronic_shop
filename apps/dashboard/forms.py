@@ -4,7 +4,7 @@ from django.contrib.auth.models import User
 from django_ckeditor_5.widgets import CKEditor5Widget
 
 from apps.core.forms import BootstrapFormMixin, BootstrapModelForm
-from apps.core.models import SiteSettings
+from apps.core.models import Promotion, SiteSettings
 from apps.products.models import Category, Product
 
 
@@ -46,3 +46,13 @@ class CategoryForm(BootstrapModelForm):
     class Meta:
         model = Category
         fields = ['name', 'icon']
+
+
+class PromotionForm(BootstrapModelForm):
+    class Meta:
+        model = Promotion
+        fields = ['title', 'description', 'image', 'link_url', 'is_active', 'start_at', 'end_at']
+        widgets = {
+            'start_at': forms.DateTimeInput(attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
+            'end_at': forms.DateTimeInput(attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
+        }

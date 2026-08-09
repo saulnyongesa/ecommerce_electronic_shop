@@ -1,0 +1,49 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Promotions{% endblock %}
+{% block dashboard_title %}Promotions{% endblock %}
+
+{% block dashboard_content %}
+<p class="text-muted mb-3">The most recently created active promotion within its date window appears in the home page hero. When none is active, the hero falls back to a "Most Viewed" / "Best Sellers" call to action.</p>
+<div class="d-flex justify-content-end mb-3">
+    <a href="{% url 'dashboard:promotion_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>New Promotion
+    </a>
+</div>
+
+<div class="dashboard-stat-card">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr><th class="ps-3">Title</th><th>Active</th><th>Starts</th><th>Ends</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for promotion in promotions %}
+                <tr>
+                    <td class="ps-3">{{ promotion.title }}</td>
+                    <td>
+                        {% if promotion.is_active %}
+                        <span class="badge text-bg-success">Active</span>
+                        {% else %}
+                        <span class="badge text-bg-secondary">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-muted small">{{ promotion.start_at|default:'Immediately' }}</td>
+                    <td class="text-muted small">{{ promotion.end_at|default:'No end date' }}</td>
+                    <td class="text-end pe-3">
+                        <a href="{% url 'dashboard:promotion_edit' promotion.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <form method="post" action="{% url 'dashboard:promotion_delete' promotion.pk %}" class="d-inline"
+                              onsubmit="return confirm('Delete {{ promotion.title }}? This cannot be undone.');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No promotions yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

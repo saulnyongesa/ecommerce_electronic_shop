@@ -11,8 +11,8 @@ from django.utils.decorators import method_decorator
 from django.views import View
 
 from apps.accounts.forms import StyledAuthenticationForm
-from apps.core.models import SiteSettings
-from apps.dashboard.forms import CategoryForm, FirstSuperuserForm, ProductForm, SiteSettingsForm
+from apps.core.models import Promotion, SiteSettings
+from apps.dashboard.forms import CategoryForm, FirstSuperuserForm, ProductForm, PromotionForm, SiteSettingsForm
 from apps.dashboard.live_stats import compute_stats, get_cached_stats
 from apps.orders.emails import send_order_status_update_email
 from apps.orders.models import ORDER_STATUS_CHOICES, Order
@@ -305,3 +305,55 @@ class LiveStatsView(View):
         # empty just because the poll loop hasn't caught up.
         stats = get_cached_stats() or compute_stats()
         return JsonResponse(stats)
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class PromotionListView(View):
+    def get(self, request):
+        return render(request, 'dashboard/promotion_list.html', {
+            'promotions': Promotion.objects.all(),
+        })
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class PromotionCreateView(View):
+    def get(self, request):
+        return render(request, 'dashboard/promotion_form.html', {'form': PromotionForm(), 'is_edit': False})
+
+    def post(self, request):
+        form = PromotionForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Promotion created.')
+            return redirect('dashboard:promotion_list')
+        return render(request, 'dashboard/promotion_form.html', {'form': form, 'is_edit': False})
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class PromotionEditView(View):
+    def get(self, request, pk):
+        promotion = get_object_or_404(Promotion, pk=pk)
+        return render(request, 'dashboard/promotion_form.html', {
+            'form': PromotionForm(instance=promotion), 'is_edit': True, 'promotion': promotion,
+        })
+
+    def post(self, request, pk):
+        promotion = get_object_or_404(Promotion, pk=pk)
+        form = PromotionForm(request.POST, request.FILES, instance=promotion)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Promotion updated.')
+            return redirect('dashboard:promotion_list')
+        return render(request, 'dashboard/promotion_form.html', {
+            'form': form, 'is_edit': True, 'promotion': promotion,
+        })
+
+
+@method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
+class PromotionDeleteView(View):
+    def post(self, request, pk):
+        promotion = get_object_or_404(Promotion, pk=pk)
+        title = promotion.title
+        promotion.delete()
+        messages.success(request, f'Promotion "{title}" deleted.')
+        return redirect('dashboard:promotion_list')
