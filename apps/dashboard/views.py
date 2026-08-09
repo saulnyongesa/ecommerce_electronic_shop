@@ -154,10 +154,17 @@ class SettingsAppearanceView(View):
 @method_decorator(staff_member_required(login_url=reverse_lazy('dashboard:login')), name='dispatch')
 class OrderListView(View):
     def get(self, request):
-        paginator = Paginator(Order.objects.all(), DASHBOARD_PAGE_SIZE)
+        orders_qs = Order.objects.all()
+
+        status = request.GET.get('status', '')
+        if status:
+            orders_qs = orders_qs.filter(status=status)
+
+        paginator = Paginator(orders_qs, DASHBOARD_PAGE_SIZE)
         page_obj = paginator.get_page(request.GET.get('page'))
         return render(request, 'dashboard/order_list.html', {
             'orders': page_obj, 'page_obj': page_obj,
+            'status_choices': ORDER_STATUS_CHOICES, 'selected_status': status,
         })
 
 
@@ -306,10 +313,22 @@ class CategoryUnpublishProductView(View):
 class ProductListView(View):
     def get(self, request):
         products_qs = Product.objects.select_related('category').all()
+
+        category_slug = request.GET.get('category', '')
+        if category_slug:
+            products_qs = products_qs.filter(category__slug=category_slug)
+
+        status = request.GET.get('status', '')
+        if status == 'active':
+            products_qs = products_qs.filter(is_active=True)
+        elif status == 'inactive':
+            products_qs = products_qs.filter(is_active=False)
+
         paginator = Paginator(products_qs, DASHBOARD_PAGE_SIZE)
         page_obj = paginator.get_page(request.GET.get('page'))
         return render(request, 'dashboard/product_list.html', {
             'products': page_obj, 'page_obj': page_obj,
+            'categories': Category.objects.all(), 'selected_category': category_slug, 'selected_status': status,
         })
 
 
