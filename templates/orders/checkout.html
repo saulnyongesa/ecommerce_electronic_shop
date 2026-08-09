@@ -7,6 +7,12 @@
     <div class="section-header">
         <h2>Checkout</h2>
     </div>
+    {% if not user.is_authenticated %}
+    <p class="text-muted small mb-4">
+        Have an account? <a href="{% url 'accounts:login' %}?next={% url 'orders:cart_detail' %}">Log in</a>
+        to check out faster next time -- we'll bring you right back to your cart.
+    </p>
+    {% endif %}
     <div class="row g-4">
         <div class="col-md-7">
             <form method="post" novalidate>

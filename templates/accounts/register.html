@@ -11,6 +11,7 @@
                     <h2 class="h4 mb-3">Create Account</h2>
                     <form method="post" novalidate>
                         {% csrf_token %}
+                        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
                         {% for field in form %}
                         <div class="mb-3">
                             <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
@@ -22,7 +23,7 @@
                         <button type="submit" class="btn btn-primary w-100">Create Account</button>
                     </form>
                     <p class="text-center small text-muted mt-3 mb-0">
-                        Already have an account? <a href="{% url 'accounts:login' %}">Log in</a>
+                        Already have an account? <a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Log in</a>
                     </p>
                 </div>
             </div>

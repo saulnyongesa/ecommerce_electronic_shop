@@ -11,6 +11,7 @@
                     <h2 class="h4 mb-3">Log In</h2>
                     <form method="post" novalidate>
                         {% csrf_token %}
+                        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
                         {% for field in form %}
                         <div class="mb-3">
                             <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
@@ -25,7 +26,7 @@
                         <a href="{% url 'accounts:password_reset' %}">Forgot your password?</a>
                     </p>
                     <p class="text-center small text-muted mb-0">
-                        New here? <a href="{% url 'accounts:register' %}">Create an account</a>
+                        New here? <a href="{% url 'accounts:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a>
                     </p>
                 </div>
             </div>
